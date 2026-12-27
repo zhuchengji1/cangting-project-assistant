@@ -6,7 +6,7 @@ Lina 你好，
 
 AI 在产品里负责准备草稿、整理来源、提示下一步；最终由林可审核后手动发送，不自动外发。开发过程中我使用了 AI 编程助手和合成语音工具完成初版实现、测试、文案和演示视频，产品取舍、事实核对与验收由我完成；哪些是实际实现、哪些是预生成、哪些是模拟，已在说明文档中逐项区分。
 
-在线体验：[请替换：部署后的在线作品链接]
+在线体验：https://zhuchengji1.github.io/cangting-project-assistant/
 GitHub 源码：https://github.com/zhuchengji1/cangting-project-assistant
 AI 使用与开发过程说明：见附件《AI使用与开发过程说明.pdf》，也同步放在 GitHub 仓库 提交材料/02_AI使用与开发过程说明.md
 演示视频：2 分 36 秒，带中文旁白和字幕；位于仓库 video/沧汀项目助手_演示.mp4，也可以另附

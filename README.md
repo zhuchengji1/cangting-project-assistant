@@ -4,7 +4,7 @@
 >
 > 把项目卡、录音转写、销售随记、微信和文件里的零散信息，变成有依据、可推进、由销售审核的任务与下一步行动。
 
-- **在线体验**：待补（由作者部署后填写）
+- **在线体验**：<https://zhuchengji1.github.io/cangting-project-assistant/>
 - **GitHub 源码**：<https://github.com/zhuchengji1/cangting-project-assistant>
 - **演示视频**：[2 分 36 秒](<video/沧汀项目助手_演示.mp4>)
 - **提交材料**：[飞书要求对照、作品说明、AI 使用与开发过程说明、邮件草稿](<提交材料/README.md>)
