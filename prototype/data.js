@@ -732,5 +732,107 @@ window.APP_DATA = {
     }
   ],
 
+  fileJobs: {
+    R1: {
+      title: "一页样例",
+      summary: "读取 7 号墩表和现场视频，按样例规则生成一页索引；只做样例，不写检测结论。",
+      status: "AI 已处理",
+      inputs: [
+        {
+          name: "望桐7号墩表.xlsx",
+          kind: "Excel",
+          from: "许工 → 贺旭 · 12/22",
+          detail: "桥、墩、侧别、照片文件名"
+        },
+        {
+          name: "望桐现场视频 S2",
+          kind: "MP4",
+          from: "袁工 · 12/18",
+          detail: "原始视频，保留文件名"
+        },
+        {
+          name: "现场录音与便签",
+          kind: "材料",
+          from: "袁工 / 林可 · 12/18",
+          detail: "样例标识、范围与排除项"
+        }
+      ],
+      nodes: [
+        { id: "in", kind: "source", label: "来源", meta: "3 份文件 / 材料", icon: "file-text" },
+        { id: "ai", kind: "ai", label: "AI 整理", meta: "按样例规则建立索引", icon: "sparkles" },
+        { id: "out", kind: "output", label: "生成", meta: "一页样例 HTML", icon: "file-text" }
+      ],
+      edges: [
+        { from: "in", to: "ai", label: "读取" },
+        { from: "ai", to: "out", label: "生成" }
+      ],
+      output: {
+        name: "望桐桥巡查影像目录-样例.html",
+        kind: "HTML",
+        meta: "占位素材 · 一页样例",
+        status: "待审核",
+        preview: "sample"
+      },
+      comparison: null,
+      note: "AI 只整理样例；7／8 号墩和侧别仍需确认。"
+    },
+    R3: {
+      title: "7 号墩表补列",
+      summary: "读取原始 Excel，补回导出时丢失的最右列，再导出带备注的 PDF。",
+      status: "AI 已处理",
+      inputs: [
+        {
+          name: "望桐7号墩表-原始.xlsx",
+          kind: "Excel",
+          from: "许工 → 贺旭 · 12/22 微信",
+          detail: "最右列在导出 PDF 时被截断"
+        }
+      ],
+      nodes: [
+        { id: "in", kind: "source", label: "原始文件", meta: "望桐7号墩表-原始.xlsx", icon: "file-text" },
+        { id: "ai", kind: "ai", label: "AI 修复", meta: "恢复 A–E 列，补回备注", icon: "sparkles" },
+        { id: "out", kind: "output", label: "生成文件", meta: "望桐7号墩表-补全.pdf", icon: "file-text" }
+      ],
+      edges: [
+        { from: "in", to: "ai", label: "解析" },
+        { from: "ai", to: "out", label: "导出" }
+      ],
+      output: {
+        name: "望桐7号墩表-补全.pdf",
+        kind: "PDF",
+        meta: "4 行 · 补回最右列",
+        status: "待审核"
+      },
+      comparison: {
+        summary: "补回最右列「备注」4 行",
+        before: {
+          name: "望桐7号墩表-原始.xlsx",
+          kind: "Excel",
+          columns: ["照片文件名", "拍摄时间", "视频时间码"],
+          rows: [
+            ["7-1.jpg", "10:12:08", "00:01:12"],
+            ["7-2.jpg", "10:12:19", "00:01:23"],
+            ["7-3.jpg", "10:12:31", "00:01:35"],
+            ["7-4.jpg", "10:12:44", "00:01:48"]
+          ]
+        },
+        after: {
+          name: "望桐7号墩表-补全.pdf",
+          kind: "PDF",
+          columns: ["照片文件名", "拍摄时间", "视频时间码", "备注"],
+          rows: [
+            ["7-1.jpg", "10:12:08", "00:01:12", "7号墩-1"],
+            ["7-2.jpg", "10:12:19", "00:01:23", "7号墩-2"],
+            ["7-3.jpg", "10:12:31", "00:01:35", "7号墩-3"],
+            ["7-4.jpg", "10:12:44", "00:01:48", "7号墩-4"]
+          ]
+        },
+        highlightColumn: 3,
+        note: "蓝色为补回的内容。"
+      },
+      note: "补列后仍需核对 7／8 号墩和侧别。"
+    }
+  },
+
   briefPriority: ["R1", "R4", "R2", "R8", "R5"]
 };

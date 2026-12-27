@@ -3,6 +3,7 @@
 
   const DATA = window.APP_DATA;
   const { brand, categories, boundaries, briefPriority } = DATA;
+  const fileJobs = DATA.fileJobs || {};
 
   const STORAGE_KEY = "next-step-completed-v1";
   const CUSTOM_KEY = "next-step-custom-v1";
@@ -131,6 +132,7 @@
     view: "home",
     projectId: null,
     workflowId: null,
+    taskId: null,
     filter: "all",
     completedOpen: false,
     focusId: null,
@@ -393,7 +395,7 @@
   function renderDesktopTopbar() {
     if (!els.desktopTopbar) return;
     const activeWorkflows = activeWorkflowCount();
-    const isHome = state.view === "home" || state.view === "workflow";
+    const isHome = state.view === "home" || state.view === "workflow" || state.view === "task";
     const isAssistant = state.view === "assistant" || state.view === "conversation";
     const isProjects = state.view === "projects" || state.view === "project";
     const isIngest = state.view === "ingest";
@@ -437,7 +439,7 @@
 
   function renderSidebar() {
     const activeWorkflows = activeWorkflowCount();
-    const isHome = state.view === "home" || state.view === "workflow";
+    const isHome = state.view === "home" || state.view === "workflow" || state.view === "task";
     const isAssistant = state.view === "assistant" || state.view === "conversation";
     const isIngest = state.view === "ingest";
 
@@ -533,7 +535,7 @@
   function renderMobileChrome() {
     if (!els.mobileTopbar || !els.mobileTabs) return;
     const activeWorkflows = activeWorkflowCount();
-    const isHome = state.view === "home" || state.view === "workflow";
+    const isHome = state.view === "home" || state.view === "workflow" || state.view === "task";
     const isAssistant = state.view === "assistant" || state.view === "conversation";
     const isProjects = state.view === "projects" || state.view === "project";
     const isIngest = state.view === "ingest";
@@ -872,6 +874,239 @@
               `
             )
             .join("")}
+        </section>
+      </div>
+    `;
+  }
+
+  function fileJobFor(reminderId) {
+    return fileJobs[reminderId] || null;
+  }
+
+  function renderFileFlow(job) {
+    const parts = job.nodes
+      .map((node, index) => {
+        const edge = job.edges.find((item) => item.from === node.id);
+        return `
+          <article class="file-flow-node is-${node.kind}">
+            <span class="file-node-icon">${icon(node.icon)}</span>
+            <div class="file-node-copy">
+              <strong>${escapeHtml(node.label)}</strong>
+              <span>${escapeHtml(node.meta)}</span>
+            </div>
+          </article>
+          ${
+            edge
+              ? `<div class="file-flow-edge" aria-hidden="true">
+                  <span>${escapeHtml(edge.label)}</span>
+                  <span class="file-edge-arrow">${icon("arrow-right")}</span>
+                </div>`
+              : ""
+          }
+        `;
+      })
+      .join("");
+
+    return `<div class="file-flow">${parts}</div>`;
+  }
+
+  function renderFileSources(job) {
+    return `
+      <div class="file-source-panel">
+        <div class="file-block-head">
+          <span>文件来源</span>
+          <span>${job.inputs.length}</span>
+        </div>
+        <div class="file-source-list">
+          ${job.inputs
+            .map(
+              (input) => `
+                <div class="file-source-row">
+                  <span class="file-kind-chip">${escapeHtml(input.kind)}</span>
+                  <div class="file-source-copy">
+                    <strong>${escapeHtml(input.name)}</strong>
+                    <span>${escapeHtml(input.from)}</span>
+                    <small>${escapeHtml(input.detail)}</small>
+                  </div>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderFileOutput(job) {
+    const preview = job.output.preview === "sample" ? buildSampleTemplateHtml() : null;
+    return `
+      <section class="file-output-panel">
+        <div class="file-block-head">
+          <span>AI 生成文件</span>
+          <span class="file-output-status">${escapeHtml(job.output.status)}</span>
+        </div>
+        <div class="file-output-card">
+          <span class="file-output-icon">${icon("file-text")}</span>
+          <div class="file-output-copy">
+            <strong>${escapeHtml(job.output.name)}</strong>
+            <span>${escapeHtml(job.output.kind)} · ${escapeHtml(job.output.meta)}</span>
+          </div>
+        </div>
+        ${
+          preview
+            ? `<iframe
+                class="file-preview-frame"
+                title="${escapeHtml(job.output.name)} 预览"
+                sandbox
+                srcdoc="${escapeHtml(preview)}"
+              ></iframe>`
+            : ""
+        }
+      </section>
+    `;
+  }
+
+  function renderComparisonTable(file, highlightColumn = null) {
+    return `
+      <div class="file-table-wrap">
+        <table class="file-table">
+          <thead>
+            <tr>
+              ${file.columns
+                .map(
+                  (column, index) =>
+                    `<th class="${highlightColumn === index ? "is-changed" : ""}">${escapeHtml(column)}</th>`
+                )
+                .join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${file.rows
+              .map(
+                (row) => `
+                  <tr>
+                    ${row
+                      .map(
+                        (cell, index) =>
+                          `<td class="${highlightColumn === index ? "is-changed" : ""}">${escapeHtml(cell)}</td>`
+                      )
+                      .join("")}
+                  </tr>
+                `
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderFileComparisonCard(file, label, highlightColumn = null) {
+    return `
+      <article class="file-compare-card">
+        <div class="file-compare-card-head">
+          <span class="file-compare-label">${label}</span>
+          <strong>${escapeHtml(file.name)}</strong>
+        </div>
+        ${renderComparisonTable(file, highlightColumn)}
+      </article>
+    `;
+  }
+
+  function renderFileComparison(job) {
+    const comparison = job.comparison;
+    return `
+      <section class="file-compare-panel">
+        <div class="file-block-head">
+          <span>修改前后对比</span>
+          <span class="file-compare-summary">${escapeHtml(comparison.summary)}</span>
+        </div>
+        <div class="file-compare-grid">
+          ${renderFileComparisonCard(comparison.before, "修改前")}
+          ${renderFileComparisonCard(comparison.after, "修改后", comparison.highlightColumn)}
+        </div>
+        <p class="file-compare-note">${escapeHtml(comparison.note)}</p>
+      </section>
+    `;
+  }
+
+  function renderTaskPage() {
+    const reminder = reminderById[state.taskId];
+    const job = fileJobs[state.taskId];
+    if (!reminder || !job) return renderHome();
+    const workflow =
+      allWorkflows().find((item) =>
+        item.stages.some((stage) => stage.ids.includes(reminder.id))
+      ) || allWorkflows().find((item) => item.id === state.workflowId);
+    if (!workflow) return renderHome();
+    const isDone = completedIds.has(reminder.id);
+    const due = reminder.time !== "未给时间" ? renderDueBadge(reminder.time) : "";
+
+    return `
+      <div class="content content--task">
+        <button
+          type="button"
+          class="back-link"
+          data-action="open-workflow"
+          data-workflow-id="${escapeHtml(workflow.id)}"
+        >
+          ${icon("arrow-left")}<span>${escapeHtml(workflow.title)}</span>
+        </button>
+
+        <header class="task-page-head">
+          <div class="task-page-copy">
+            <span class="section-kicker">任务子环节 · ${escapeHtml(reminder.projectId === workflow.project.id ? workflow.project.name : "")}</span>
+            <h1 class="task-page-title">${escapeHtml(reminder.title)}</h1>
+            <div class="task-page-meta">
+              <span>${escapeHtml(workflowTaskStageText(workflow, reminder.id))}</span>
+              ${due}
+              <span>等：${escapeHtml(reminder.wait)}</span>
+              ${isDone ? `<span class="task-done-tag">已完成</span>` : ""}
+            </div>
+            <p class="task-page-next"><span>下一步</span>${escapeHtml(reminder.next)}</p>
+          </div>
+          <div class="task-page-actions">
+            <button
+              type="button"
+              class="btn-primary task-conversation-button"
+              data-action="open-conversation"
+              data-workflow-id="${escapeHtml(workflow.id)}"
+            >
+              ${icon("sparkles")}<span>去对话</span>
+            </button>
+            <button
+              type="button"
+              class="btn-ghost task-page-action"
+              data-action="open-assist"
+              data-reminder-id="${escapeHtml(reminder.id)}"
+            >
+              ${icon("sparkles")}<span>帮办</span>
+            </button>
+            <button
+              type="button"
+              class="btn-ghost task-page-action"
+              data-action="reminder-evidence"
+              data-reminder-id="${escapeHtml(reminder.id)}"
+            >
+              ${icon("link")}<span>来源</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="task-file-section">
+          <div class="file-section-head">
+            <div>
+              <span class="section-kicker">文件处理</span>
+              <h2>${escapeHtml(job.title)}</h2>
+            </div>
+            <span class="file-ai-status">${icon("sparkles")}<span>${escapeHtml(job.status)}</span></span>
+          </div>
+          <p class="file-summary">${escapeHtml(job.summary)}</p>
+          ${renderFileFlow(job)}
+          ${renderFileSources(job)}
+          ${renderFileOutput(job)}
+          ${job.comparison ? renderFileComparison(job) : ""}
+          <p class="file-note">${escapeHtml(job.note)}</p>
         </section>
       </div>
     `;
@@ -1369,6 +1604,12 @@
     return `第 ${info.index + 1}/${info.total} 步 · ${info.title}`;
   }
 
+  function workflowTaskStageText(workflow, taskId) {
+    const index = workflow.stages.findIndex((stage) => stage.ids.includes(taskId));
+    if (index < 0) return workflowStageText(workflow);
+    return `第 ${index + 1}/${workflow.stages.length} 步 · ${workflow.stages[index].title}`;
+  }
+
   function workflowEdgeClass(stage, next) {
     if (!next) return "";
     if (stage.status === "done") {
@@ -1426,6 +1667,7 @@
     const isDone = completedIds.has(reminder.id);
     const due = !isDone && reminder.time !== "未给时间" ? renderDueBadge(reminder.time) : "";
     const sourceCount = uniqueSourceIds(reminder).length;
+    const fileJob = fileJobFor(reminder.id);
     return `
       <article class="workflow-task" data-reminder-card="${escapeHtml(reminder.id)}">
         <button
@@ -1450,6 +1692,19 @@
           >
             ${icon("sparkles")}<span>${isAssistReviewed(reminder.id) ? "已审核" : "帮办"}</span>
           </button>
+          ${
+            fileJob
+              ? `<button
+                  type="button"
+                  class="source-button file-button"
+                  data-action="open-task"
+                  data-task-id="${escapeHtml(reminder.id)}"
+                  title="查看 AI 文件处理"
+                >
+                  ${icon("file-text")}<span>文件</span>
+                </button>`
+              : ""
+          }
           <button
             type="button"
             class="source-button"
@@ -1772,7 +2027,9 @@
         ? renderHome()
         : state.view === "workflow"
           ? renderWorkflow()
-          : state.view === "assistant"
+          : state.view === "task"
+            ? renderTaskPage()
+            : state.view === "assistant"
             ? renderAssistantPage()
             : state.view === "conversation"
               ? renderConversation()
@@ -1786,7 +2043,9 @@
         ? "流程 · 沧汀"
         : state.view === "workflow"
           ? `${workflow?.title || "流程"} · 沧汀`
-          : state.view === "assistant"
+          : state.view === "task"
+            ? `${reminderById[state.taskId]?.title || "文件处理"} · 沧汀`
+            : state.view === "assistant"
             ? "AI 助手 · 沧汀"
             : state.view === "conversation"
               ? `${workflow?.title || "对话"} · 沧汀`
@@ -2060,23 +2319,23 @@
 <style>
 @page { size: A4; margin: 10mm; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #f4f0e7; color: #26382f; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
-.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; background: #fffdf8; box-shadow: 0 8px 30px rgba(30, 45, 36, 0.12); }
-.screen-note { margin-bottom: 10mm; padding: 9px 12px; border: 1px dashed #c7b38e; border-radius: 8px; background: #fbf3e2; color: #7c6239; font-size: 12px; line-height: 1.6; }
-.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 14px; border-bottom: 2px solid #244c3d; }
-.brand { color: #9a7d4d; font-size: 11px; letter-spacing: 0.08em; }
+body { margin: 0; background: #f5f6f7; color: #1f2329; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; background: #ffffff; box-shadow: 0 8px 30px rgba(31, 35, 41, 0.1); }
+.screen-note { margin-bottom: 10mm; padding: 9px 12px; border: 1px dashed #bcd2ff; border-radius: 8px; background: #f0f4ff; color: #3370ff; font-size: 12px; line-height: 1.6; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 14px; border-bottom: 2px solid #3370ff; }
+.brand { color: #3370ff; font-size: 11px; letter-spacing: 0.08em; }
 h1 { margin: 7px 0 0; font-size: 25px; line-height: 1.2; }
-.stamp { flex: none; padding: 5px 13px; border: 2px solid #b75f42; border-radius: 6px; color: #b75f42; font-size: 18px; font-weight: 700; transform: rotate(-4deg); }
-.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; color: #6c746b; font-size: 11px; line-height: 1.6; }
-.meta b { color: #34443a; }
-.lead { margin: 16px 0 12px; padding: 10px 12px; border-left: 3px solid #d1b17d; background: #faf3e4; color: #745b35; font-size: 11px; line-height: 1.65; }
+.stamp { flex: none; padding: 5px 13px; border: 2px solid #d83931; border-radius: 6px; color: #d83931; font-size: 18px; font-weight: 700; transform: rotate(-4deg); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; color: #646a73; font-size: 11px; line-height: 1.6; }
+.meta b { color: #1f2329; }
+.lead { margin: 16px 0 12px; padding: 10px 12px; border-left: 3px solid #3370ff; background: #f0f4ff; color: #44516a; font-size: 11px; line-height: 1.65; }
 table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 10.5px; }
-th, td { padding: 9px 8px; border: 1px solid #d8d0c0; text-align: left; vertical-align: top; }
-th { background: #f1eadc; color: #5b604f; font-size: 10px; white-space: nowrap; }
-td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
+th, td { padding: 9px 8px; border: 1px solid #e5e6eb; text-align: left; vertical-align: top; }
+th { background: #f5f6f7; color: #646a73; font-size: 10px; white-space: nowrap; }
+td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
 .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
-.photo { display: flex; aspect-ratio: 4 / 3; align-items: flex-end; justify-content: center; padding: 8px; border: 1px dashed #c9beaa; border-radius: 8px; background: linear-gradient(145deg, #eee6d7, #f9f5ec); color: #9b8c73; font-size: 10px; text-align: center; }
-.footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 18px; padding-top: 10px; border-top: 1px dashed #d6cbbb; color: #8c8474; font-size: 10px; line-height: 1.55; }
+.photo { display: flex; aspect-ratio: 4 / 3; align-items: flex-end; justify-content: center; padding: 8px; border: 1px dashed #d0d3d6; border-radius: 8px; background: linear-gradient(145deg, #f5f6f7, #ffffff); color: #8f959e; font-size: 10px; text-align: center; }
+.footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 18px; padding-top: 10px; border-top: 1px dashed #e5e6eb; color: #8f959e; font-size: 10px; line-height: 1.55; }
 @media print { body { background: #fff; } .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; } .screen-note { display: none; } }
 </style>
 </head>
@@ -2820,6 +3079,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!project) return;
     state.view = "project";
     state.workflowId = null;
+    state.taskId = null;
     state.projectId = project.id;
     state.focusId = focusId;
     state.drawer = null;
@@ -2833,6 +3093,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       case "go-home":
         state.view = "home";
         state.workflowId = null;
+        state.taskId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
@@ -2841,6 +3102,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       case "go-projects":
         state.view = "projects";
         state.workflowId = null;
+        state.taskId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
@@ -2849,6 +3111,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       case "go-ingest":
         state.view = "ingest";
         state.workflowId = null;
+        state.taskId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
@@ -2857,6 +3120,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       case "go-assistant":
         state.view = "assistant";
         state.workflowId = null;
+        state.taskId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
@@ -2869,6 +3133,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         if (!workflow) break;
         state.view = "conversation";
         state.workflowId = workflow.id;
+        state.taskId = null;
         state.projectId = workflow.project.id;
         state.focusId = null;
         state.drawer = null;
@@ -2883,7 +3148,24 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         if (!workflow) break;
         state.view = "workflow";
         state.workflowId = workflow.id;
+        state.taskId = null;
         state.projectId = workflow.project.id;
+        state.focusId = null;
+        state.drawer = null;
+        renderDrawer();
+        renderAll({ resetScroll: true });
+        break;
+      }
+      case "open-task": {
+        const reminder = reminderById[target.dataset.taskId];
+        if (!reminder || !fileJobs[reminder.id]) break;
+        const workflow = allWorkflows().find((item) =>
+          item.stages.some((stage) => stage.ids.includes(reminder.id))
+        );
+        state.view = "task";
+        state.taskId = reminder.id;
+        state.workflowId = workflow?.id || null;
+        state.projectId = reminder.projectId;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
