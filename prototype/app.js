@@ -130,8 +130,10 @@
   const state = {
     view: "home",
     projectId: null,
+    workflowId: null,
     filter: "all",
     completedOpen: false,
+    looseOpen: false,
     focusId: null,
     drawer: null
   };
@@ -388,8 +390,8 @@
   }
 
   function renderSidebar() {
-    const totalPending = pendingAll().length;
-    const isHome = state.view === "home";
+    const activeWorkflows = activeWorkflowCount();
+    const isHome = state.view === "home" || state.view === "workflow";
     const isIngest = state.view === "ingest";
 
     const projectItems = projects
@@ -433,9 +435,9 @@
           data-action="go-home"
           aria-current="${isHome ? "page" : "false"}"
         >
-          <span class="nav-icon">${icon("sparkles")}</span>
-          <span class="nav-label">提醒</span>
-          <span class="nav-count">${totalPending}</span>
+          <span class="nav-icon">${icon("route")}</span>
+          <span class="nav-label">流程</span>
+          <span class="nav-count">${activeWorkflows}</span>
         </button>
         <button
           type="button"
@@ -474,8 +476,8 @@
 
   function renderMobileChrome() {
     if (!els.mobileTopbar || !els.mobileTabs) return;
-    const totalPending = pendingAll().length;
-    const isHome = state.view === "home";
+    const activeWorkflows = activeWorkflowCount();
+    const isHome = state.view === "home" || state.view === "workflow";
     const isProjects = state.view === "projects" || state.view === "project";
     const isIngest = state.view === "ingest";
 
@@ -494,9 +496,9 @@
         data-action="go-home"
         aria-current="${isHome ? "page" : "false"}"
       >
-        ${icon("sparkles")}
-        <span>提醒</span>
-        <span class="tab-badge">${totalPending}</span>
+        ${icon("route")}
+        <span>流程</span>
+        <span class="tab-badge">${activeWorkflows}</span>
       </button>
       <button
         type="button"
@@ -744,28 +746,73 @@
   }
 
   function renderHome() {
-    const pending = pendingAll();
-    const counts = countByCategory(pending);
-    const filteredPending =
-      state.filter === "all"
-        ? pending
-        : pending.filter((reminder) => reminder.category === state.filter);
-    const filteredDone =
-      state.filter === "all"
-        ? doneAll()
-        : doneAll().filter((reminder) => reminder.category === state.filter);
+    const workflows = allWorkflows();
+    const workflowTaskIds = new Set(workflows.flatMap((workflow) => workflow.ids));
+    const loose = sortedForDisplay(
+      pendingAll().filter((reminder) => !workflowTaskIds.has(reminder.id))
+    );
 
     return `
-      <div class="content">
-        <header class="page-head">
-          <div class="page-head-copy">
-            <h1 class="page-title">提醒</h1>
+      <div class="content content--home">
+        ${
+          workflows.length
+            ? `<div class="workflow-grid">${workflows.map(renderWorkflowCard).join("")}</div>`
+            : ""
+        }
+        ${renderLooseSection(loose, workflows.length === 0 || state.looseOpen)}
+        ${renderCompletedSection(doneAll(), { context: "home" })}
+      </div>
+    `;
+  }
+
+  function renderWorkflow() {
+    const workflow = allWorkflows().find((item) => item.id === state.workflowId);
+    if (!workflow) return renderHome();
+    const due = workflow.complete ? null : workflow.due;
+
+    return `
+      <div class="content content--workflow">
+        <button type="button" class="back-link" data-action="go-home">
+          ${icon("arrow-left")}<span>流程</span>
+        </button>
+
+        <header class="workflow-head">
+          <div class="workflow-head-main">
+            <h1 class="workflow-title">${escapeHtml(workflow.title)}</h1>
+            <span class="workflow-project">${escapeHtml(workflow.project.name)}</span>
+          </div>
+          <div class="workflow-head-meta">
+            ${due ? renderDueBadge(due) : ""}
+            <span class="workflow-head-progress">${workflow.doneStages}/${workflow.totalStages}</span>
           </div>
         </header>
 
-        ${renderFilterBar(pending)}
-        ${renderGroups(filteredPending, { context: "home" })}
-        ${renderCompletedSection(filteredDone, { context: "home" })}
+        ${renderWorkflowGraph(workflow, { detail: true })}
+
+        <section class="workflow-task-panel">
+          <div class="workflow-task-panel-head">
+            <span>子任务</span>
+            <span>${workflow.ids.length}</span>
+          </div>
+          ${workflow.stages
+            .map(
+              (stage, index) => `
+                <div class="workflow-task-group is-${stage.status}">
+                  <div class="workflow-task-group-head">
+                    <span class="workflow-task-group-title">
+                      <span class="workflow-task-group-no">${index + 1}</span>
+                      <span>${escapeHtml(stage.title)}</span>
+                    </span>
+                    <span class="workflow-task-group-state">${WORKFLOW_STATUS[stage.status]}</span>
+                  </div>
+                  <div class="workflow-task-list">
+                    ${stage.ids.map((id) => renderWorkflowTask(reminderById[id])).join("")}
+                  </div>
+                </div>
+              `
+            )
+            .join("")}
+        </section>
       </div>
     `;
   }
@@ -871,16 +918,18 @@
     `;
   }
 
-  function renderChainCard(chain) {
+  const WORKFLOW_STATUS = { done: "已完成", current: "进行中", blocked: "等前一步" };
+
+  function buildWorkflow(chain, project) {
     const rawStages = (chain.stages || []).map((stage) => {
       const ids = (stage.reminderIds || []).filter((id) => reminderById[id]);
       const doneCount = ids.filter((id) => completedIds.has(id)).length;
       return {
         title: stage.title,
         ids,
-        done: ids.length > 0 && doneCount === ids.length,
         doneCount,
-        total: ids.length
+        total: ids.length,
+        done: ids.length > 0 && doneCount === ids.length
       };
     });
     let currentAssigned = false;
@@ -894,31 +943,205 @@
       }
       return { ...stage, status };
     });
+    const ids = [];
+    stages.forEach((stage) => stage.ids.forEach((id) => {
+      if (!ids.includes(id)) ids.push(id);
+    }));
+    const due =
+      chain.due ||
+      ids
+        .filter((id) => !completedIds.has(id))
+        .map((id) => reminderById[id]?.time)
+        .find((time) => time && time !== "未给时间") ||
+      null;
     const doneStages = stages.filter((stage) => stage.done).length;
-    const statusLabel = { done: "已完成", current: "进行中", blocked: "等前一步" };
+    return {
+      id: chain.id,
+      title: chain.title,
+      project,
+      stages,
+      ids,
+      due,
+      doneStages,
+      totalStages: stages.length,
+      complete: stages.length > 0 && doneStages === stages.length
+    };
+  }
 
+  function allWorkflows() {
+    return projects.flatMap((project) =>
+      (project.chains || []).map((chain) => buildWorkflow(chain, project))
+    );
+  }
+
+  function activeWorkflowCount() {
+    return allWorkflows().filter((workflow) => !workflow.complete).length;
+  }
+
+  function renderDueBadge(due) {
+    if (!due) return "";
+    return `<span class="due-badge">${icon("clock")}<span>DDL ${escapeHtml(due)}</span></span>`;
+  }
+
+  function workflowEdgeClass(stage, next) {
+    if (!next) return "";
+    if (stage.status === "done") {
+      if (next.status === "done") return "edge-done";
+      if (next.status === "current") return "edge-active";
+    }
+    return "edge-pending";
+  }
+
+  function renderWorkflowGraph(workflow, { detail = false } = {}) {
     return `
-      <article class="chain-card ${doneStages === stages.length && stages.length ? "is-complete" : ""}">
-        <div class="chain-head">
-          <strong>${escapeHtml(chain.title)}</strong>
-          <span>${doneStages}/${stages.length}</span>
+      <span class="wf-graph ${detail ? "wf-graph--detail" : ""}">
+        ${workflow.stages
+          .map((stage, index) => {
+            const next = workflow.stages[index + 1];
+            return `
+              <span class="wf-node is-${stage.status} ${workflowEdgeClass(stage, next)}">
+                <span class="wf-node-dot">${index + 1}</span>
+                <span class="wf-node-title">${escapeHtml(stage.title)}</span>
+                <span class="wf-node-state">${WORKFLOW_STATUS[stage.status]}</span>
+              </span>
+            `;
+          })
+          .join("")}
+      </span>
+    `;
+  }
+
+  function renderWorkflowCard(workflow) {
+    const due = workflow.complete ? null : workflow.due;
+    return `
+      <button
+        type="button"
+        class="workflow-card ${workflow.complete ? "is-complete" : ""}"
+        data-action="open-workflow"
+        data-workflow-id="${escapeHtml(workflow.id)}"
+        data-project-id="${escapeHtml(workflow.project.id)}"
+        aria-label="进入流程：${escapeHtml(workflow.title)}"
+      >
+        <span class="workflow-card-head">
+          <span class="workflow-card-title">${escapeHtml(workflow.title)}</span>
+          <span class="workflow-card-progress">${workflow.doneStages}/${workflow.totalStages}</span>
+        </span>
+        <span class="workflow-card-due">${due ? renderDueBadge(due) : ""}</span>
+        ${renderWorkflowGraph(workflow)}
+        <span class="workflow-card-foot">
+          <span>${workflow.ids.length} 项子任务</span>
+          <span class="workflow-card-enter">${icon("chevron-right")}</span>
+        </span>
+      </button>
+    `;
+  }
+
+  function renderWorkflowTask(reminder) {
+    const isDone = completedIds.has(reminder.id);
+    const due = !isDone && reminder.time !== "未给时间" ? renderDueBadge(reminder.time) : "";
+    const sourceCount = uniqueSourceIds(reminder).length;
+    return `
+      <article class="workflow-task" data-reminder-card="${escapeHtml(reminder.id)}">
+        <button
+          type="button"
+          class="check-button ${isDone ? "is-checked" : ""}"
+          data-action="toggle-reminder"
+          data-reminder-id="${escapeHtml(reminder.id)}"
+          aria-pressed="${isDone ? "true" : "false"}"
+          aria-label="${isDone ? "恢复为待处理" : "标记为完成"}：${escapeHtml(reminder.title)}"
+        >${icon("check")}</button>
+        <div class="workflow-task-body">
+          <span class="workflow-task-title">${escapeHtml(reminder.title)}</span>
+          ${due}
         </div>
-        <ol class="chain-steps">
-          ${stages
-            .map(
-              (stage, index) => `
-                <li class="chain-step is-${stage.status}">
-                  <span class="chain-step-no">${index + 1}</span>
-                  <span class="chain-step-copy">
-                    <strong>${escapeHtml(stage.title)}</strong>
-                    <span>${statusLabel[stage.status]}</span>
-                  </span>
-                </li>
-              `
-            )
-            .join("")}
-        </ol>
+        <div class="workflow-task-actions">
+          <button
+            type="button"
+            class="assist-button ${isAssistReviewed(reminder.id) ? "is-reviewed" : ""}"
+            data-action="open-assist"
+            data-reminder-id="${escapeHtml(reminder.id)}"
+            title="帮办：${escapeHtml(reminder.title)}"
+          >
+            ${icon("sparkles")}<span>${isAssistReviewed(reminder.id) ? "已审核" : "帮办"}</span>
+          </button>
+          <button
+            type="button"
+            class="source-button"
+            data-action="reminder-evidence"
+            data-reminder-id="${escapeHtml(reminder.id)}"
+            title="查看 ${sourceCount} 条来源"
+          >
+            ${icon("link")}<span>来源</span>
+          </button>
+        </div>
       </article>
+    `;
+  }
+
+  function renderLooseTask(reminder) {
+    const due = reminder.time !== "未给时间" ? renderDueBadge(reminder.time) : "";
+    const sourceCount = uniqueSourceIds(reminder).length;
+    return `
+      <article class="loose-task" data-reminder-card="${escapeHtml(reminder.id)}">
+        <button
+          type="button"
+          class="check-button"
+          data-action="toggle-reminder"
+          data-reminder-id="${escapeHtml(reminder.id)}"
+          aria-pressed="false"
+          aria-label="标记为完成：${escapeHtml(reminder.title)}"
+        >${icon("check")}</button>
+        <div class="loose-task-body">
+          <button
+            type="button"
+            class="loose-task-title"
+            data-action="open-project"
+            data-project-id="${escapeHtml(reminder.projectId)}"
+            data-reminder-id="${escapeHtml(reminder.id)}"
+            title="查看项目"
+          >${escapeHtml(reminder.title)}</button>
+          ${due}
+        </div>
+        <div class="loose-task-actions">
+          <button
+            type="button"
+            class="assist-button ${isAssistReviewed(reminder.id) ? "is-reviewed" : ""}"
+            data-action="open-assist"
+            data-reminder-id="${escapeHtml(reminder.id)}"
+            title="帮办：${escapeHtml(reminder.title)}"
+          >
+            ${icon("sparkles")}<span>${isAssistReviewed(reminder.id) ? "已审核" : "帮办"}</span>
+          </button>
+          <button
+            type="button"
+            class="source-button"
+            data-action="reminder-evidence"
+            data-reminder-id="${escapeHtml(reminder.id)}"
+            title="查看 ${sourceCount} 条来源"
+          >
+            ${icon("link")}<span>来源</span>
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderLooseSection(loose, open) {
+    if (!loose.length) return "";
+    return `
+      <section class="loose-panel ${open ? "is-open" : ""}">
+        <button
+          type="button"
+          class="loose-summary"
+          data-action="toggle-loose"
+          aria-expanded="${open ? "true" : "false"}"
+        >
+          <span class="loose-summary-label">独立事项</span>
+          <span class="loose-summary-count">${loose.length}</span>
+          ${icon("chevron-down")}
+        </button>
+        ${open ? `<div class="loose-list">${loose.map(renderLooseTask).join("")}</div>` : ""}
+      </section>
     `;
   }
 
@@ -1030,7 +1253,6 @@
     const boundaryCards = projectBoundaries.map(renderBoundaryCard).join("");
     const deliverables = project.deliverables || [];
     const deliverableCards = deliverables.map(renderDeliverableCard).join("");
-    const chainCards = (project.chains || []).map(renderChainCard).join("");
     const projectSources = project.sources
       .map((sourceId) => sourceById[sourceId])
       .filter(Boolean)
@@ -1040,7 +1262,7 @@
     return `
       <div class="content content--project">
         <button type="button" class="back-link" data-action="go-home">
-          ${icon("arrow-left")}<span>提醒</span>
+          ${icon("arrow-left")}<span>流程</span>
         </button>
 
         <header class="project-head">
@@ -1086,17 +1308,6 @@
           </span>
           <span class="brief-banner-arrow">${icon("arrow-right")}</span>
         </button>
-
-        ${
-          chainCards
-            ? `<section class="chain-panel">
-                <div class="section-head">
-                  <h2 class="section-title">工作链</h2>
-                </div>
-                <div class="chain-list">${chainCards}</div>
-              </section>`
-            : ""
-        }
 
         <div class="project-layout">
           <div class="project-main">
@@ -1169,22 +1380,27 @@
 
   function renderMain() {
     const focusId = state.focusId;
+    const workflow = allWorkflows().find((item) => item.id === state.workflowId);
     els.main.innerHTML =
       state.view === "home"
         ? renderHome()
-        : state.view === "projects"
-          ? renderProjectsPage()
-          : state.view === "ingest"
-            ? renderIngestPage()
-            : renderProject();
+        : state.view === "workflow"
+          ? renderWorkflow()
+          : state.view === "projects"
+            ? renderProjectsPage()
+            : state.view === "ingest"
+              ? renderIngestPage()
+              : renderProject();
     document.title =
       state.view === "home"
-        ? "提醒 · 下一步"
-        : state.view === "projects"
-          ? "项目 · 下一步"
-          : state.view === "ingest"
-            ? "接入资料 · 下一步"
-            : `${currentProject()?.name || "项目"} · 下一步`;
+        ? "流程 · 下一步"
+        : state.view === "workflow"
+          ? `${workflow?.title || "流程"} · 下一步`
+          : state.view === "projects"
+            ? "项目 · 下一步"
+            : state.view === "ingest"
+              ? "接入 · 下一步"
+              : `${currentProject()?.name || "项目"} · 下一步`;
 
     if (focusId) {
       state.focusId = null;
@@ -1702,7 +1918,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <h2 class="drawer-title" id="drawer-title">添加提醒</h2>
+            <h2 class="drawer-title" id="drawer-title">添加任务</h2>
             <div class="drawer-subtitle">${escapeHtml(project?.name || "当前项目")}</div>
           </div>
           <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
@@ -2183,6 +2399,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     const project = projectById[projectId] || projects[0];
     if (!project) return;
     state.view = "project";
+    state.workflowId = null;
     state.projectId = project.id;
     state.focusId = focusId;
     state.drawer = null;
@@ -2195,6 +2412,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     switch (action) {
       case "go-home":
         state.view = "home";
+        state.workflowId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
@@ -2202,6 +2420,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         break;
       case "go-projects":
         state.view = "projects";
+        state.workflowId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
@@ -2209,10 +2428,29 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         break;
       case "go-ingest":
         state.view = "ingest";
+        state.workflowId = null;
         state.focusId = null;
         state.drawer = null;
         renderDrawer();
         renderAll({ resetScroll: true });
+        break;
+      case "open-workflow": {
+        const workflow = allWorkflows().find(
+          (item) => item.id === target.dataset.workflowId
+        );
+        if (!workflow) break;
+        state.view = "workflow";
+        state.workflowId = workflow.id;
+        state.projectId = workflow.project.id;
+        state.focusId = null;
+        state.drawer = null;
+        renderDrawer();
+        renderAll({ resetScroll: true });
+        break;
+      }
+      case "toggle-loose":
+        state.looseOpen = !state.looseOpen;
+        renderAll({ preserveScroll: true });
         break;
       case "import-source":
         state.drawer = {

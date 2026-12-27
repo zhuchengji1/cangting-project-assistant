@@ -1,14 +1,14 @@
 {
   "name": "下一步 · 项目助手",
   "short_name": "下一步",
-  "description": "把项目材料整理成提醒、工作链和准备单。",
+  "description": "把项目材料整理成工作流、任务和准备单。",
   "lang": "zh-CN",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f1e7",
-  "theme_color": "#fbf7ee",
+  "background_color": "#f5f6f7",
+  "theme_color": "#f5f6f7",
   "icons": [
     {
       "src": "favicon.svg",
