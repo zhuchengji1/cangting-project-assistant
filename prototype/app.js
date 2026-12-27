@@ -481,14 +481,6 @@
         <span class="desktop-topbar-spacer"></span>
         <button
           type="button"
-          class="desktop-judgment-link"
-          data-action="open-judgment"
-          title="项目与关键人判断"
-        >
-          ${icon("brief")}<span>判断</span>
-        </button>
-        <button
-          type="button"
           class="desktop-product-link"
           data-action="open-product"
           title="汐眼 S2 产品资料"
@@ -611,14 +603,6 @@
       <span class="mobile-brand">
         <span class="brand-name">${escapeHtml(brand.name)}</span>
       </span>
-      <button
-        type="button"
-        class="mobile-judgment-button"
-        data-action="open-judgment"
-        aria-label="项目与关键人判断"
-      >
-        ${icon("brief")}
-      </button>
       <button
         type="button"
         class="mobile-product-button"
@@ -906,17 +890,28 @@
         const collapsed = state.collapsedHomeProjects.has(project.id);
         return `
           <section class="home-project ${collapsed ? "is-collapsed" : ""}">
-            <button
-              type="button"
-              class="home-project-head"
-              data-action="toggle-home-project"
-              data-project-id="${escapeHtml(project.id)}"
-              aria-expanded="${collapsed ? "false" : "true"}"
-            >
-              <span class="home-project-chevron">${icon(collapsed ? "chevron-right" : "chevron-down")}</span>
-              <span class="home-project-name">${escapeHtml(project.name)}</span>
-              <span class="home-project-count">${projectWorkflows.length} 条</span>
-            </button>
+            <div class="home-project-head">
+              <button
+                type="button"
+                class="home-project-toggle"
+                data-action="toggle-home-project"
+                data-project-id="${escapeHtml(project.id)}"
+                aria-expanded="${collapsed ? "false" : "true"}"
+              >
+                <span class="home-project-chevron">${icon(collapsed ? "chevron-right" : "chevron-down")}</span>
+                <span class="home-project-name">${escapeHtml(project.name)}</span>
+                <span class="home-project-count">${projectWorkflows.length} 条</span>
+              </button>
+              <button
+                type="button"
+                class="home-project-judgment"
+                data-action="open-judgment"
+                data-project-id="${escapeHtml(project.id)}"
+                title="查看项目判断：${escapeHtml(project.name)}"
+              >
+                ${icon("brief")}<span>判断</span>
+              </button>
+            </div>
             ${
               collapsed
                 ? ""
@@ -953,7 +948,17 @@
         <header class="workflow-head">
           <div class="workflow-head-main">
             <h1 class="workflow-title">${escapeHtml(workflow.title)}</h1>
-            <span class="workflow-project">${escapeHtml(workflow.project.name)}</span>
+            <span class="project-name-line">
+              <span class="workflow-project">${escapeHtml(workflow.project.name)}</span>
+              <button
+                type="button"
+                class="inline-judgment-button"
+                data-action="open-judgment"
+                data-project-id="${escapeHtml(workflow.project.id)}"
+              >
+                ${icon("brief")}<span>判断</span>
+              </button>
+            </span>
           </div>
           <div class="workflow-head-meta">
             ${due ? renderDueBadge(due) : ""}
@@ -1305,6 +1310,16 @@
               </button>
               <button
                 type="button"
+                class="assistant-icon-button assistant-project-judgment"
+                data-action="open-judgment"
+                data-project-id="${escapeHtml(project.id)}"
+                title="项目判断：${escapeHtml(project.name)}"
+                aria-label="项目判断：${escapeHtml(project.name)}"
+              >
+                ${icon("brief")}
+              </button>
+              <button
+                type="button"
                 class="assistant-icon-button assistant-project-pin ${pinnedProject ? "is-pinned" : ""}"
                 data-action="pin-project"
                 data-project-id="${escapeHtml(project.id)}"
@@ -1406,6 +1421,7 @@
 
   function chatReplyText(workflow, input) {
     if (workflow.complete) return "这条流程已经完成，没有还需要推进的任务。";
+    const judgment = projectJudgment(workflow.project);
     const info = workflowStageInfo(workflow);
     const stage = workflow.stages[info.index];
     const pending = stage.ids
@@ -1425,10 +1441,11 @@
       const task = pending[0] || (stage.ids.length ? reminderById[stage.ids[0]] : null);
       if (!task) return "当前阶段没有待办任务。";
       const draft = assistContentFor(task).draft;
-      return `我先起一版「${task.title}」的草稿：\n${draft}\n你可以点下面任务右侧的「帮办」修改并审核。`;
+      const person = judgmentPersonFor(task, judgment);
+      return `我先参考项目判断（${person.name}：${person.focus}；${person.caution}）起一版「${task.title}」的草稿：\n${draft}\n你可以点下面任务右侧的「帮办」修改并审核。`;
     }
     if (/现在|做什么|哪一步|哪些|什么任务/.test(text)) {
-      return `现在在「${info.title}」，${due}。${
+      return `现在在「${info.title}」，${due}。项目判断：${judgment.headline} ${
         pending.length
           ? `还剩：${pending.map((reminder) => reminder.title).join("；")}。`
           : "当前任务已处理完。"
@@ -1440,6 +1457,7 @@
   function renderConversation() {
     const workflow = allWorkflows().find((item) => item.id === state.workflowId);
     if (!workflow) return renderAssistantPage();
+    const judgment = projectJudgment(workflow.project);
     const info = workflowStageInfo(workflow);
     const stage = info.complete ? null : workflow.stages[info.index];
     const stageTasks = stage
@@ -1467,13 +1485,36 @@
         <header class="conversation-head">
           <div class="conversation-head-main">
             <h1 class="conversation-title">${escapeHtml(workflow.title)}</h1>
-            <span class="conversation-project">${escapeHtml(workflow.project.name)}</span>
+            <span class="project-name-line">
+              <span class="conversation-project">${escapeHtml(workflow.project.name)}</span>
+              <button
+                type="button"
+                class="inline-judgment-button"
+                data-action="open-judgment"
+                data-project-id="${escapeHtml(workflow.project.id)}"
+              >
+                ${icon("brief")}<span>判断</span>
+              </button>
+            </span>
           </div>
           <div class="conversation-meta">
             <span class="conversation-stage">${escapeHtml(workflowStageText(workflow))}</span>
             <span class="subconversation-ddl ${dueState}">${escapeHtml(ddlText)}</span>
           </div>
         </header>
+
+        <div class="chat-judgment-bar">
+          <span class="chat-judgment-label">${icon("brief")}<span>AI 已带入项目判断</span></span>
+          <p>${escapeHtml(judgment.headline)}</p>
+          <button
+            type="button"
+            class="quiet-link"
+            data-action="open-judgment"
+            data-project-id="${escapeHtml(workflow.project.id)}"
+          >
+            查看
+          </button>
+        </div>
 
         <section class="chat-panel">
           <div class="chat-scroll">
@@ -2583,6 +2624,8 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     const reminder = reminderById[drawer.reminderId];
     if (!reminder) return "";
     const project = projectById[reminder.projectId] || currentProject();
+    const judgment = projectJudgment(project);
+    const judgmentPerson = judgmentPersonFor(reminder, judgment);
     const category = categoryById[reminder.category];
     const assist = assistContentFor(reminder);
     const saved = assistData[reminder.id] || {};
@@ -2611,6 +2654,25 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
             <p>${escapeHtml(reminder.title)}</p>
           </div>
 
+          <section class="assist-judgment">
+            <div class="assist-judgment-head">
+              <span>${icon("brief")}<span>AI 规划参考</span></span>
+              <button
+                type="button"
+                class="quiet-link"
+                data-action="open-judgment"
+                data-project-id="${escapeHtml(project?.id || reminder.projectId)}"
+              >
+                项目判断
+              </button>
+            </div>
+            <p>${escapeHtml(judgment.headline)}</p>
+            <div class="assist-judgment-meta">
+              <span>${escapeHtml(judgmentPerson.name)}：${escapeHtml(judgmentPerson.focus)}</span>
+              <span>${escapeHtml(judgmentPerson.caution)}</span>
+            </div>
+          </section>
+
           <div class="agent-strip" aria-label="Agent 模拟执行">
             <div class="agent-strip-head">
               <span class="agent-dot" aria-hidden="true"></span>
@@ -2618,7 +2680,7 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
               <span>模拟</span>
             </div>
             <div class="agent-steps">
-              <span class="agent-step is-done">${icon("check")}<span>读取任务</span></span>
+              <span class="agent-step is-done">${icon("check")}<span>读取任务与判断</span></span>
               <span class="agent-step is-done">${icon("check")}<span>核对 ${sourceCount} 条来源</span></span>
               <span class="agent-step is-done">${icon("check")}<span>生成${assist.sample ? "模板" : "草稿"}</span></span>
               <span class="agent-step ${reviewed ? "is-done" : "is-current"}">${icon(reviewed ? "check" : "clock")}<span>${reviewed ? "已审核" : "待审核"}</span></span>
@@ -2965,8 +3027,32 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     };
   }
 
-  function renderJudgmentDrawer() {
-    const project = currentProject();
+  function judgmentPersonFor(reminder, judgment) {
+    if (!reminder || !judgment) return judgment?.people?.[0];
+    const text = `${reminder.title || ""} ${reminder.next || ""} ${reminder.wait || ""}`;
+    const rules = [
+      [/画质|像素|照片|视频|S2|现场效果/, "袁工"],
+      [/机器|配件|公司名|代理|抬头/, "贺旭"],
+      [/样例|表|墩|版本|页码|索引/, "许工"]
+    ];
+    for (const [pattern, name] of rules) {
+      if (pattern.test(text)) {
+        const found = judgment.people.find((person) => person.name === name);
+        if (found) return found;
+      }
+    }
+    return (
+      judgment.people.find(
+        (person) =>
+          reminder.wait &&
+          (reminder.wait.includes(person.name) || person.name.includes(reminder.wait))
+      ) || judgment.people[0]
+    );
+  }
+
+  function renderJudgmentDrawer(drawer) {
+    const project =
+      projectById[drawer?.projectId] || currentProject();
     if (!project) return "";
     const judgment = projectJudgment(project);
     const riskChips = boundaries
@@ -3127,8 +3213,11 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     renderDrawer();
   }
 
-  function openJudgment() {
-    state.drawer = { kind: "judgment" };
+  function openJudgment(projectId) {
+    state.drawer = {
+      kind: "judgment",
+      projectId: projectId || state.projectId || projects[0]?.id
+    };
     renderDrawer();
   }
 
@@ -3553,7 +3642,7 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
         openProduct();
         break;
       case "open-judgment":
-        openJudgment();
+        openJudgment(target.dataset.projectId);
         break;
       case "product-loan-task": {
         const projectId = state.projectId || projects[0]?.id;

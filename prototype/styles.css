@@ -6508,6 +6508,209 @@ button:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
+/* Judgment entries next to project names                             */
+/* ------------------------------------------------------------------ */
+
+.home-project-head {
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+}
+
+.home-project-head:hover {
+  background: transparent;
+}
+
+.home-project-toggle {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 150ms ease;
+}
+
+.home-project-toggle:hover {
+  background: #f2f3f5;
+}
+
+.home-project-judgment {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 25px;
+  padding: 0 7px;
+  border: 1px solid #e5e6eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #646a73;
+  font-size: 10px;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.home-project-judgment:hover {
+  border-color: #bcd2ff;
+  background: #f7faff;
+  color: #3370ff;
+}
+
+.home-project-judgment .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.assistant-project-judgment {
+  color: #8f959e;
+}
+
+.project-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.project-name-line .workflow-project,
+.project-name-line .conversation-project {
+  margin-top: 0;
+}
+
+.inline-judgment-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid #e5e6eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #646a73;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.inline-judgment-button:hover {
+  border-color: #bcd2ff;
+  background: #f7faff;
+  color: #3370ff;
+}
+
+.inline-judgment-button .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Judgment context in chat and Agent                                 */
+/* ------------------------------------------------------------------ */
+
+.chat-judgment-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  padding: 7px 9px;
+  border: 1px solid #d6e4ff;
+  border-radius: 8px;
+  background: #f7faff;
+  color: #646a73;
+  font-size: 10.5px;
+}
+
+.chat-judgment-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: #3370ff;
+  font-weight: 600;
+}
+
+.chat-judgment-label .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.chat-judgment-bar p {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-judgment-bar .quiet-link {
+  flex: none;
+  color: #3370ff;
+  font-size: 10px;
+}
+
+.assist-judgment {
+  margin: 10px 0 12px;
+  padding: 10px 11px;
+  border: 1px solid #d6e4ff;
+  border-radius: 8px;
+  background: #f7faff;
+}
+
+.assist-judgment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #3370ff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.assist-judgment-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.assist-judgment-head .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.assist-judgment p {
+  margin: 6px 0 0;
+  color: #1f2329;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.assist-judgment-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  color: #646a73;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.assist-judgment-meta span:last-child {
+  color: #b54708;
+}
+
+/* ------------------------------------------------------------------ */
 /* Assistant workspace                                                */
 /* ------------------------------------------------------------------ */
 
@@ -7394,7 +7597,7 @@ button:focus-visible {
 .assistant-project-toggle {
   display: flex;
   min-width: 0;
-  flex: 1;
+  flex: 0 1 auto;
   align-items: center;
   gap: 4px;
   padding: 4px;
