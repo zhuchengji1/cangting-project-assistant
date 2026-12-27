@@ -24,6 +24,83 @@ window.APP_DATA = {
     }
   ],
 
+  projectProducts: {
+    "ct-26110": {
+      needs: [
+        {
+          productId: "xiyan-s2",
+          status: "需求确认",
+          config: "标准包 / 选配待确认",
+          quantity: "1 台（待确认）",
+          next: "确认画质、配件与机器报价",
+          note: "已讨论机器报价和 S2 画质；尚未确认购买。"
+        }
+      ],
+      owned: []
+    },
+    "ct-26121": {
+      needs: [
+        {
+          productId: "xiyan-s2",
+          status: "方案沟通",
+          config: "桩基巡检配置待确认",
+          quantity: "1 台（待确认）",
+          next: "随桩基巡检方案确认",
+          note: "先确认图纸范围，再确认设备配置。"
+        }
+      ],
+      owned: []
+    },
+    "ct-26124": {
+      needs: [
+        {
+          productId: "xiyan-s2",
+          status: "范围待确认",
+          config: "可能需图像声呐 / 特定相机（待确认）",
+          quantity: "1 台（待确认）",
+          next: "确认检测项与设备边界",
+          note: "S2 是带缆水下观察机器人；渗漏检测不能当作标准能力，需另行确认。"
+        }
+      ],
+      owned: [
+        {
+          name: "便携式水下观察设备",
+          status: "已购 / 在役",
+          config: "型号 / 接口待确认",
+          quantity: "1 套",
+          next: "确认型号和开放接口",
+          note: "客户已有设备；不作为 S2 标准配置。"
+        }
+      ]
+    },
+    "ct-26126": {
+      needs: [
+        {
+          productId: "xiyan-s2",
+          status: "入洞条件待确认",
+          config: "隧洞巡查配置待确认",
+          quantity: "1 台（待确认）",
+          next: "确认隧洞是否允许设备入内",
+          note: "入洞条件未确认前，不承诺设备可用性。"
+        }
+      ],
+      owned: []
+    },
+    "ct-26128": {
+      needs: [
+        {
+          productId: "xiyan-s2",
+          status: "借测 / 演示",
+          config: "标准包；演示配置待排期",
+          quantity: "样机 1 台（待排期）",
+          next: "工程排期后登记借测 / 现场演示",
+          note: "借测 / 演示需求，不等同于已购买。"
+        }
+      ],
+      owned: []
+    }
+  },
+
   categories: [
     {
       id: "promise",

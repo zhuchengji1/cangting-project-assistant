@@ -6542,7 +6542,8 @@ button:focus-visible {
   background: #f2f3f5;
 }
 
-.home-project-judgment {
+.home-project-judgment,
+.home-project-product {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -6558,18 +6559,21 @@ button:focus-visible {
   transition: 150ms ease;
 }
 
-.home-project-judgment:hover {
+.home-project-judgment:hover,
+.home-project-product:hover {
   border-color: #bcd2ff;
   background: #f7faff;
   color: #3370ff;
 }
 
-.home-project-judgment .icon {
+.home-project-judgment .icon,
+.home-project-product .icon {
   width: 12px;
   height: 12px;
 }
 
-.assistant-project-judgment {
+.assistant-project-judgment,
+.assistant-project-product {
   color: #8f959e;
 }
 
@@ -6586,7 +6590,8 @@ button:focus-visible {
   margin-top: 0;
 }
 
-.inline-judgment-button {
+.inline-judgment-button,
+.inline-product-button {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -6602,13 +6607,15 @@ button:focus-visible {
   transition: 150ms ease;
 }
 
-.inline-judgment-button:hover {
+.inline-judgment-button:hover,
+.inline-product-button:hover {
   border-color: #bcd2ff;
   background: #f7faff;
   color: #3370ff;
 }
 
-.inline-judgment-button .icon {
+.inline-judgment-button .icon,
+.inline-product-button .icon {
   width: 12px;
   height: 12px;
 }
@@ -6706,39 +6713,258 @@ button:focus-visible {
   line-height: 1.5;
 }
 
+.assist-judgment-meta span:nth-child(2) {
+  color: #3370ff;
+}
+
 .assist-judgment-meta span:last-child {
   color: #b54708;
 }
 
+/* ------------------------------------------------------------------ */
+/* Project products and owned equipment                               */
+/* ------------------------------------------------------------------ */
+
+.chat-product-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  padding: 6px 9px;
+  border: 1px solid #e5e6eb;
+  border-radius: 8px;
+  background: #fafbfc;
+  color: #646a73;
+  font-size: 10.5px;
+}
+
+.chat-product-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: #3370ff;
+  font-weight: 600;
+}
+
+.chat-product-label .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.chat-product-bar p {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-product-bar .quiet-link {
+  flex: none;
+  color: #3370ff;
+  font-size: 10px;
+}
+
+.drawer--project-products {
+  width: min(600px, 96vw);
+}
+
+.project-products-body {
+  padding: 0 24px 22px;
+}
+
+.project-products-brief {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 2px;
+  padding: 11px 12px;
+  border: 1px solid #d6e4ff;
+  border-radius: 8px;
+  background: #f7faff;
+  color: #1f2329;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.project-products-brief .icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  margin-top: 2px;
+  color: #3370ff;
+}
+
+.project-products-section {
+  padding: 17px 0;
+  border-bottom: 1px solid #f0f1f2;
+}
+
+.project-products-section:last-of-type {
+  border-bottom: 0;
+}
+
+.project-products-section h3 {
+  margin: 0 0 9px;
+  color: #1f2329;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.project-product-card {
+  padding: 12px;
+  border: 1px solid #e5e6eb;
+  border-radius: 9px;
+  background: #ffffff;
+}
+
+.project-product-card + .project-product-card {
+  margin-top: 8px;
+}
+
+.project-product-card.is-owned {
+  background: #fafbfc;
+}
+
+.project-product-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.project-product-icon {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border-radius: 7px;
+  background: #edf3ff;
+  color: #3370ff;
+}
+
+.project-product-icon .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.project-product-head strong {
+  color: #1f2329;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.project-product-status {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #eef7f1;
+  color: #237b4b;
+  font-size: 10px;
+}
+
+.project-product-card.is-owned .project-product-status {
+  background: #fff4e8;
+  color: #b54708;
+}
+
+.project-product-facts {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+}
+
+.project-product-facts div {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.project-product-facts dt {
+  flex: none;
+  width: 40px;
+  color: #8f959e;
+}
+
+.project-product-facts dd {
+  margin: 0;
+  color: #4e5969;
+}
+
+.project-product-card > p {
+  margin: 8px 0 0;
+  color: #646a73;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.project-product-link {
+  margin-top: 8px;
+  font-size: 10px;
+}
+
+.project-products-empty {
+  padding: 12px;
+  border: 1px dashed #e5e6eb;
+  border-radius: 8px;
+  background: #fafbfc;
+  color: #8f959e;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 @media (max-width: 920px) {
-  .home-project-judgment {
+  .home-project-count {
+    display: none;
+  }
+
+  .home-project-name {
+    max-width: 170px;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .home-project-judgment,
+  .home-project-product {
     height: 30px;
     padding: 0 9px;
     font-size: 11px;
   }
 
-  .home-project-judgment .icon {
+  .home-project-judgment .icon,
+  .home-project-product .icon {
     width: 13px;
     height: 13px;
   }
 
-  .inline-judgment-button {
+  .inline-judgment-button,
+  .inline-product-button {
     height: 28px;
     padding: 0 9px;
     font-size: 11px;
   }
 
-  .inline-judgment-button .icon {
+  .inline-judgment-button .icon,
+  .inline-product-button .icon {
     width: 13px;
     height: 13px;
   }
 
-  .assistant-project-judgment {
+  .assistant-project-judgment,
+  .assistant-project-product {
     width: 26px;
     height: 26px;
   }
 
-  .chat-judgment-bar .quiet-link {
+  .chat-judgment-bar .quiet-link,
+  .chat-product-bar .quiet-link {
     font-size: 11px;
   }
 }

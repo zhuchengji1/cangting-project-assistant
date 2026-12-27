@@ -5,6 +5,7 @@
   const { brand, categories, boundaries, briefPriority } = DATA;
   const fileJobs = DATA.fileJobs || {};
   const productCards = DATA.products || [];
+  const projectProductContexts = DATA.projectProducts || {};
 
   const STORAGE_KEY = "next-step-completed-v1";
   const CUSTOM_KEY = "next-step-custom-v1";
@@ -911,6 +912,15 @@
               >
                 ${icon("brief")}<span>判断</span>
               </button>
+              <button
+                type="button"
+                class="home-project-product"
+                data-action="open-project-products"
+                data-project-id="${escapeHtml(project.id)}"
+                title="查看项目产品与设备：${escapeHtml(project.name)}"
+              >
+                ${icon("layers")}<span>产品</span>
+              </button>
             </div>
             ${
               collapsed
@@ -957,6 +967,14 @@
                 data-project-id="${escapeHtml(workflow.project.id)}"
               >
                 ${icon("brief")}<span>判断</span>
+              </button>
+              <button
+                type="button"
+                class="inline-product-button"
+                data-action="open-project-products"
+                data-project-id="${escapeHtml(workflow.project.id)}"
+              >
+                ${icon("layers")}<span>产品</span>
               </button>
             </span>
           </div>
@@ -1320,6 +1338,16 @@
               </button>
               <button
                 type="button"
+                class="assistant-icon-button assistant-project-product"
+                data-action="open-project-products"
+                data-project-id="${escapeHtml(project.id)}"
+                title="项目产品与设备：${escapeHtml(project.name)}"
+                aria-label="项目产品与设备：${escapeHtml(project.name)}"
+              >
+                ${icon("layers")}
+              </button>
+              <button
+                type="button"
                 class="assistant-icon-button assistant-project-pin ${pinnedProject ? "is-pinned" : ""}"
                 data-action="pin-project"
                 data-project-id="${escapeHtml(project.id)}"
@@ -1422,6 +1450,7 @@
   function chatReplyText(workflow, input) {
     if (workflow.complete) return "这条流程已经完成，没有还需要推进的任务。";
     const judgment = projectJudgment(workflow.project);
+    const productBrief = projectProductBrief(workflow.project);
     const info = workflowStageInfo(workflow);
     const stage = workflow.stages[info.index];
     const pending = stage.ids
@@ -1442,7 +1471,7 @@
       if (!task) return "当前阶段没有待办任务。";
       const draft = assistContentFor(task).draft;
       const person = judgmentPersonFor(task, judgment);
-      return `我先参考项目判断（${person.name}：${person.focus}；${person.caution}）起一版「${task.title}」的草稿：\n${draft}\n你可以点下面任务右侧的「帮办」修改并审核。`;
+      return `我先参考项目判断（${person.name}：${person.focus}；${person.caution}）和项目产品（${productBrief}）起一版「${task.title}」的草稿：\n${draft}\n你可以点下面任务右侧的「帮办」修改并审核。`;
     }
     if (/现在|做什么|哪一步|哪些|什么任务/.test(text)) {
       return `现在在「${info.title}」，${due}。项目判断：${judgment.headline} ${
@@ -1495,6 +1524,14 @@
               >
                 ${icon("brief")}<span>判断</span>
               </button>
+              <button
+                type="button"
+                class="inline-product-button"
+                data-action="open-project-products"
+                data-project-id="${escapeHtml(workflow.project.id)}"
+              >
+                ${icon("layers")}<span>产品</span>
+              </button>
             </span>
           </div>
           <div class="conversation-meta">
@@ -1513,6 +1550,18 @@
             data-project-id="${escapeHtml(workflow.project.id)}"
           >
             查看
+          </button>
+        </div>
+        <div class="chat-product-bar">
+          <span class="chat-product-label">${icon("layers")}<span>项目产品</span></span>
+          <p>${escapeHtml(projectProductBrief(workflow.project))}</p>
+          <button
+            type="button"
+            class="quiet-link"
+            data-action="open-project-products"
+            data-project-id="${escapeHtml(workflow.project.id)}"
+          >
+            产品卡
           </button>
         </div>
 
@@ -2669,6 +2718,7 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
             <p>${escapeHtml(judgment.headline)}</p>
             <div class="assist-judgment-meta">
               <span>${escapeHtml(judgmentPerson.name)}：${escapeHtml(judgmentPerson.focus)}</span>
+              <span>产品 / 设备：${escapeHtml(projectProductBrief(project))}</span>
               <span>${escapeHtml(judgmentPerson.caution)}</span>
             </div>
           </section>
@@ -3000,6 +3050,94 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     `;
   }
 
+  function projectProductContext(project) {
+    return projectProductContexts[project?.id] || { needs: [], owned: [] };
+  }
+
+  function productName(productId) {
+    return productCards.find((product) => product.id === productId)?.name || "产品";
+  }
+
+  function projectProductBrief(project) {
+    const context = projectProductContext(project);
+    const parts = [
+      ...context.needs.map((item) => `${productName(item.productId)}（${item.status}）`),
+      ...context.owned.map((item) => `已购：${item.name}（${item.status}）`)
+    ];
+    return parts.length ? parts.join("；") : "暂无产品 / 设备记录";
+  }
+
+  function renderProjectProductCard(item, owned = false) {
+    return `
+      <article class="project-product-card ${owned ? "is-owned" : ""}">
+        <div class="project-product-head">
+          <span class="project-product-icon">${icon(owned ? "layers" : "file-text")}</span>
+          <strong>${escapeHtml(owned ? item.name : productName(item.productId))}</strong>
+          <span class="project-product-status">${escapeHtml(item.status)}</span>
+        </div>
+        <dl class="project-product-facts">
+          <div><dt>配置</dt><dd>${escapeHtml(item.config)}</dd></div>
+          <div><dt>数量</dt><dd>${escapeHtml(item.quantity)}</dd></div>
+          <div><dt>下一步</dt><dd>${escapeHtml(item.next)}</dd></div>
+        </dl>
+        <p>${escapeHtml(item.note)}</p>
+        ${
+          owned
+            ? ""
+            : `<button type="button" class="quiet-link project-product-link" data-action="open-product">查看 S2 产品资料</button>`
+        }
+      </article>
+    `;
+  }
+
+  function renderProjectProductsDrawer(drawer) {
+    const project = projectById[drawer?.projectId] || currentProject();
+    if (!project) return "";
+    const context = projectProductContext(project);
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭项目产品卡"></button>
+      <aside class="drawer drawer--project-products" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">项目产品卡</div>
+            <h2 class="drawer-title" id="drawer-title">${escapeHtml(project.name)}</h2>
+            <div class="drawer-subtitle">需求产品 ${context.needs.length} · 已购设备 ${context.owned.length}</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+        <div class="drawer-body project-products-body">
+          <div class="project-products-brief">
+            ${icon("layers")}
+            <span>${escapeHtml(projectProductBrief(project))}</span>
+          </div>
+          <section class="project-products-section">
+            <h3>需求产品</h3>
+            ${
+              context.needs.length
+                ? context.needs.map((item) => renderProjectProductCard(item)).join("")
+                : `<div class="project-products-empty">暂无需求产品记录。</div>`
+            }
+          </section>
+          <section class="project-products-section">
+            <h3>已购设备</h3>
+            ${
+              context.owned.length
+                ? context.owned.map((item) => renderProjectProductCard(item, true)).join("")
+                : `<div class="project-products-empty">暂无已购设备记录；需要时先确认型号、数量和验收状态。</div>`
+            }
+          </section>
+          <div class="judgment-source">
+            ${icon("alert")}
+            <span>项目产品 / 设备记录来自当前项目字段与阶段判断；型号、配置和采购状态仍需向客户或工程团队确认。</span>
+          </div>
+        </div>
+        <footer class="drawer-foot">${icon("layers")}<span>项目产品与已购设备</span></footer>
+      </aside>
+    `;
+  }
+
   function projectJudgment(project) {
     if (!project) return null;
     if (project.judgments) return project.judgments;
@@ -3143,6 +3281,8 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
       els.drawer.innerHTML = renderProductDrawer(drawer);
     } else if (drawer.kind === "judgment") {
       els.drawer.innerHTML = renderJudgmentDrawer(drawer);
+    } else if (drawer.kind === "project-products") {
+      els.drawer.innerHTML = renderProjectProductsDrawer(drawer);
     } else if (drawer.kind === "project-form") {
       els.drawer.innerHTML = renderProjectForm();
     } else if (drawer.kind === "reminder-form") {
@@ -3216,6 +3356,14 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
   function openJudgment(projectId) {
     state.drawer = {
       kind: "judgment",
+      projectId: projectId || state.projectId || projects[0]?.id
+    };
+    renderDrawer();
+  }
+
+  function openProjectProducts(projectId) {
+    state.drawer = {
+      kind: "project-products",
       projectId: projectId || state.projectId || projects[0]?.id
     };
     renderDrawer();
@@ -3643,6 +3791,9 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
         break;
       case "open-judgment":
         openJudgment(target.dataset.projectId);
+        break;
+      case "open-project-products":
+        openProjectProducts(target.dataset.projectId);
         break;
       case "product-loan-task": {
         const projectId = state.projectId || projects[0]?.id;
