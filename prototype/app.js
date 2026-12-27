@@ -36,6 +36,7 @@
   const TEXT_FILE_EXTENSIONS = ["txt", "md", "csv", "json", "html"];
 
   const ASSIST_KEY = "next-step-assist-v1";
+  const UI_KEY = "next-step-ui-v1";
 
   const ASSIST_DRAFTS = {
     R1: {
@@ -137,7 +138,11 @@
     completedOpen: false,
     focusId: null,
     drawer: null,
-    chatThreads: {}
+    chatThreads: {},
+    collapsedHomeProjects: new Set(),
+    collapsedAssistantProjects: new Set(),
+    pinnedProjects: new Set(),
+    pinnedConversations: new Set()
   };
 
   const els = {
@@ -174,6 +179,7 @@
     layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
     "arrow-up-right": '<path d="M7 17 17 7"/><path d="M8 7h9v9"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    pin: '<path d="M9 3h6"/><path d="m8 3 1 6-3 3v2h12v-2l-3-3 1-6"/><path d="M12 14v7"/>',
     "rotate-ccw": '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
   };
 
@@ -282,6 +288,48 @@
   function saveCompleted() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(completedIds)));
+    } catch (error) {
+      // 演示环境可能禁用本地存储；本次会话内仍可操作。
+    }
+  }
+
+  function loadUiState() {
+    try {
+      const value = JSON.parse(localStorage.getItem(UI_KEY) || "{}");
+      state.collapsedHomeProjects = new Set(
+        (Array.isArray(value.collapsedHomeProjects) ? value.collapsedHomeProjects : []).filter(
+          (id) => projectById[id]
+        )
+      );
+      state.collapsedAssistantProjects = new Set(
+        (Array.isArray(value.collapsedAssistantProjects) ? value.collapsedAssistantProjects : []).filter(
+          (id) => projectById[id]
+        )
+      );
+      state.pinnedProjects = new Set(
+        (Array.isArray(value.pinnedProjects) ? value.pinnedProjects : []).filter(
+          (id) => projectById[id]
+        )
+      );
+      state.pinnedConversations = new Set(
+        Array.isArray(value.pinnedConversations) ? value.pinnedConversations : []
+      );
+    } catch (error) {
+      // 演示环境可能禁用本地存储；本次会话内仍可操作。
+    }
+  }
+
+  function saveUiState() {
+    try {
+      localStorage.setItem(
+        UI_KEY,
+        JSON.stringify({
+          collapsedHomeProjects: Array.from(state.collapsedHomeProjects),
+          collapsedAssistantProjects: Array.from(state.collapsedAssistantProjects),
+          pinnedProjects: Array.from(state.pinnedProjects),
+          pinnedConversations: Array.from(state.pinnedConversations)
+        })
+      );
     } catch (error) {
       // 演示环境可能禁用本地存储；本次会话内仍可操作。
     }
@@ -815,13 +863,43 @@
 
   function renderHome() {
     const workflows = allWorkflows();
+    const groups = projects
+      .map((project) => {
+        const projectWorkflows = workflows.filter(
+          (workflow) => workflow.project.id === project.id
+        );
+        if (!projectWorkflows.length) return "";
+        const collapsed = state.collapsedHomeProjects.has(project.id);
+        return `
+          <section class="home-project ${collapsed ? "is-collapsed" : ""}">
+            <button
+              type="button"
+              class="home-project-head"
+              data-action="toggle-home-project"
+              data-project-id="${escapeHtml(project.id)}"
+              aria-expanded="${collapsed ? "false" : "true"}"
+            >
+              <span class="home-project-chevron">${icon(collapsed ? "chevron-right" : "chevron-down")}</span>
+              <span class="home-project-name">${escapeHtml(project.name)}</span>
+              <span class="home-project-count">${projectWorkflows.length} 条</span>
+            </button>
+            ${
+              collapsed
+                ? ""
+                : `<div class="home-project-body">
+                    <div class="workflow-grid">
+                      ${projectWorkflows.map(renderWorkflowCard).join("")}
+                    </div>
+                  </div>`
+            }
+          </section>
+        `;
+      })
+      .join("");
+
     return `
       <div class="content content--home">
-        ${
-          workflows.length
-            ? `<div class="workflow-grid">${workflows.map(renderWorkflowCard).join("")}</div>`
-            : ""
-        }
+        ${groups}
         ${renderCompletedSection(doneAll(), { context: "home" })}
       </div>
     `;
@@ -1122,33 +1200,87 @@
         : workflow.dueAt
           ? "is-due"
           : "is-empty";
+    const pinned = state.pinnedConversations.has(workflow.id);
 
     return `
-      <button
-        type="button"
-        class="assistant-subconversation ${active ? "is-active" : ""}"
-        data-action="open-conversation"
-        data-workflow-id="${escapeHtml(workflow.id)}"
-        aria-current="${active ? "page" : "false"}"
-      >
-        <span class="assistant-sub-title">${escapeHtml(workflow.title)}</span>
-        <span class="assistant-sub-stage">${escapeHtml(stageText)}</span>
-        <span class="subconversation-ddl ${dueState}">${escapeHtml(ddlText)}</span>
-      </button>
+      <div class="assistant-sub-row ${pinned ? "is-pinned" : ""}">
+        <button
+          type="button"
+          class="assistant-subconversation ${active ? "is-active" : ""}"
+          data-action="open-conversation"
+          data-workflow-id="${escapeHtml(workflow.id)}"
+          aria-current="${active ? "page" : "false"}"
+        >
+          <span class="assistant-sub-title">${escapeHtml(workflow.title)}</span>
+          <span class="assistant-sub-stage">${escapeHtml(stageText)}</span>
+          <span class="subconversation-ddl ${dueState}">${escapeHtml(ddlText)}</span>
+        </button>
+        <button
+          type="button"
+          class="assistant-icon-button assistant-sub-pin ${pinned ? "is-pinned" : ""}"
+          data-action="pin-conversation"
+          data-workflow-id="${escapeHtml(workflow.id)}"
+          title="${pinned ? "取消置顶" : "置顶子对话"}"
+          aria-label="${pinned ? "取消置顶" : "置顶子对话"}：${escapeHtml(workflow.title)}"
+          aria-pressed="${pinned ? "true" : "false"}"
+        >
+          ${icon("pin")}
+        </button>
+      </div>
     `;
   }
 
   function renderAssistantSidebar() {
     const workflows = allWorkflows();
-    const groups = projects
+    const projectsWithWorkflows = projects.filter((project) =>
+      workflows.some((workflow) => workflow.project.id === project.id)
+    );
+    const allCollapsed =
+      projectsWithWorkflows.length > 0 &&
+      projectsWithWorkflows.every((project) =>
+        state.collapsedAssistantProjects.has(project.id)
+      );
+    const orderedProjects = [...projectsWithWorkflows].sort(
+      (a, b) =>
+        Number(state.pinnedProjects.has(b.id)) - Number(state.pinnedProjects.has(a.id))
+    );
+    const groups = orderedProjects
       .map((project) => {
-        const projectWorkflows = workflows.filter((workflow) => workflow.project.id === project.id);
-        if (!projectWorkflows.length) return "";
+        const projectWorkflows = workflows
+          .filter((workflow) => workflow.project.id === project.id)
+          .sort(
+            (a, b) =>
+              Number(state.pinnedConversations.has(b.id)) -
+              Number(state.pinnedConversations.has(a.id))
+          );
+        const collapsed = state.collapsedAssistantProjects.has(project.id);
+        const pinnedProject = state.pinnedProjects.has(project.id);
         return `
-          <section class="assistant-project">
+          <section class="assistant-project ${collapsed ? "is-collapsed" : ""}">
             <div class="assistant-project-head">
-              <strong>${escapeHtml(project.name)}</strong>
-              <span>${projectWorkflows.length}</span>
+              <button
+                type="button"
+                class="assistant-project-toggle"
+                data-action="toggle-project"
+                data-project-id="${escapeHtml(project.id)}"
+                aria-expanded="${collapsed ? "false" : "true"}"
+                title="${collapsed ? "展开" : "折叠"}：${escapeHtml(project.name)}"
+              >
+                ${icon(collapsed ? "chevron-right" : "chevron-down")}
+                <strong>${escapeHtml(project.name)}</strong>
+              </button>
+              <button
+                type="button"
+                class="assistant-icon-button assistant-project-pin ${pinnedProject ? "is-pinned" : ""}"
+                data-action="pin-project"
+                data-project-id="${escapeHtml(project.id)}"
+                title="${pinnedProject ? "取消置顶项目" : "置顶项目"}"
+                aria-label="${pinnedProject ? "取消置顶项目" : "置顶项目"}：${escapeHtml(project.name)}"
+                aria-pressed="${pinnedProject ? "true" : "false"}"
+              >
+                ${icon("pin")}
+              </button>
+              <span class="assistant-project-count">${projectWorkflows.length}</span>
             </div>
             <div class="assistant-sub-list">
               ${projectWorkflows
@@ -1173,6 +1305,19 @@
             <h1>AI 助手</h1>
             <span>项目对话</span>
           </div>
+          ${
+            projectsWithWorkflows.length
+              ? `<button
+                  type="button"
+                  class="assistant-icon-button assistant-all-toggle"
+                  data-action="toggle-all-projects"
+                  title="${allCollapsed ? "展开全部项目" : "折叠全部项目"}"
+                  aria-label="${allCollapsed ? "展开全部项目" : "折叠全部项目"}"
+                >
+                  ${icon(allCollapsed ? "chevron-down" : "chevron-up")}
+                </button>`
+              : ""
+          }
         </header>
         ${groups || `<p class="assistant-sidebar-empty">暂无子对话</p>`}
       </aside>
@@ -1280,7 +1425,7 @@
       <div class="content content--assistant">
         <div class="assistant-workspace is-chat">
           ${renderAssistantSidebar()}
-          <main class="assistant-main">
+          <main class="assistant-main assistant-chat-main">
             <button type="button" class="back-link" data-action="go-assistant">
               ${icon("arrow-left")}<span>助手</span>
             </button>
@@ -1297,7 +1442,8 @@
         </header>
 
         <section class="chat-panel">
-          <div class="chat-thread" aria-live="polite">${renderChatMessages(workflow)}</div>
+          <div class="chat-scroll">
+            <div class="chat-thread" aria-live="polite">${renderChatMessages(workflow)}</div>
 
           ${
             !workflow.complete
@@ -1326,6 +1472,7 @@
               : ""
           }
 
+          </div>
           ${
             !workflow.complete
               ? `<form class="chat-composer" data-form="chat" autocomplete="off">
@@ -1353,8 +1500,8 @@
     });
     renderAll({ preserveScroll: true });
     requestAnimationFrame(() => {
-      const composer = els.main.querySelector(".chat-composer");
-      if (composer) composer.scrollIntoView({ block: "end" });
+      const chatScroll = els.main.querySelector(".chat-scroll");
+      if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
     });
   }
 
@@ -2038,6 +2185,7 @@
                 : state.view === "ingest"
                   ? renderIngestPage()
                   : renderProject();
+    els.main.classList.toggle("is-chat-view", state.view === "conversation");
     document.title =
       state.view === "home"
         ? "流程 · 沧汀"
@@ -2068,12 +2216,15 @@
 
   function renderAll({ preserveScroll = false, resetScroll = false } = {}) {
     const previousScroll = els.main.scrollTop;
+    const previousChatScroll = els.main.querySelector(".chat-scroll")?.scrollTop || 0;
     renderSidebar();
     renderDesktopTopbar();
     renderMain();
     renderMobileChrome();
     if (preserveScroll) {
       els.main.scrollTop = previousScroll;
+      const chatScroll = els.main.querySelector(".chat-scroll");
+      if (chatScroll) chatScroll.scrollTop = previousChatScroll;
     } else if (resetScroll) {
       els.main.scrollTop = 0;
     }
@@ -3072,6 +3223,12 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     }
 
     renderAll({ preserveScroll: true });
+    if (state.view === "conversation") {
+      requestAnimationFrame(() => {
+        const chatScroll = els.main.querySelector(".chat-scroll");
+        if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+      });
+    }
   }
 
   function openProject(projectId, focusId = null) {
@@ -3170,6 +3327,79 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
         state.drawer = null;
         renderDrawer();
         renderAll({ resetScroll: true });
+        break;
+      }
+      case "toggle-home-project": {
+        const projectId = target.dataset.projectId;
+        if (!projectId) break;
+        if (state.collapsedHomeProjects.has(projectId)) {
+          state.collapsedHomeProjects.delete(projectId);
+        } else {
+          state.collapsedHomeProjects.add(projectId);
+        }
+        saveUiState();
+        renderAll({ preserveScroll: true });
+        break;
+      }
+      case "toggle-project": {
+        const projectId = target.dataset.projectId;
+        if (!projectId) break;
+        if (state.collapsedAssistantProjects.has(projectId)) {
+          state.collapsedAssistantProjects.delete(projectId);
+        } else {
+          state.collapsedAssistantProjects.add(projectId);
+        }
+        saveUiState();
+        renderAll({ preserveScroll: true });
+        break;
+      }
+      case "toggle-all-projects": {
+        const workflows = allWorkflows();
+        const projectIds = projects
+          .filter((project) =>
+            workflows.some((workflow) => workflow.project.id === project.id)
+          )
+          .map((project) => project.id);
+        const allCollapsed =
+          projectIds.length > 0 &&
+          projectIds.every((projectId) =>
+            state.collapsedAssistantProjects.has(projectId)
+          );
+        if (allCollapsed) {
+          projectIds.forEach((projectId) =>
+            state.collapsedAssistantProjects.delete(projectId)
+          );
+        } else {
+          projectIds.forEach((projectId) =>
+            state.collapsedAssistantProjects.add(projectId)
+          );
+        }
+        saveUiState();
+        renderAll({ preserveScroll: true });
+        break;
+      }
+      case "pin-project": {
+        const projectId = target.dataset.projectId;
+        if (!projectId) break;
+        if (state.pinnedProjects.has(projectId)) {
+          state.pinnedProjects.delete(projectId);
+        } else {
+          state.pinnedProjects.add(projectId);
+        }
+        saveUiState();
+        renderAll({ preserveScroll: true });
+        break;
+      }
+      case "pin-conversation": {
+        const workflowId = target.dataset.workflowId;
+        if (!workflowId) break;
+        if (state.pinnedConversations.has(workflowId)) {
+          state.pinnedConversations.delete(workflowId);
+        } else {
+          state.pinnedConversations.add(workflowId);
+        }
+        saveUiState();
+        renderAll({ preserveScroll: true });
         break;
       }
       case "chat-quick":
@@ -3301,6 +3531,7 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     rebuildData();
     state.projectId = projects[0]?.id || null;
     completedIds = loadCompleted();
+    loadUiState();
     bindEvents();
     renderSidebar();
     renderDesktopTopbar();
