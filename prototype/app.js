@@ -13,8 +13,26 @@
     "录音转写": { icon: "audio", hint: "手动补充的现场转写" },
     "销售随记": { icon: "note", hint: "手动补充的销售随记" },
     "微信聊天": { icon: "chat", hint: "手动补充的聊天消息" },
+    "文档": { icon: "file-text", hint: "导入的文档或表格" },
     "手动记录": { icon: "note", hint: "林可手动补充的来源" }
   };
+
+  const INGEST_CHANNELS = [
+    { type: "项目卡", title: "项目卡", hint: "销售系统 / 表格", icon: "file-text" },
+    { type: "录音转写", title: "录音转写", hint: "录音设备 / 会议转写", icon: "audio" },
+    { type: "销售随记", title: "销售随记", hint: "手机便签 / 文本", icon: "note" },
+    { type: "微信聊天", title: "微信聊天", hint: "微信 / 企业微信", icon: "chat" },
+    { type: "文档", title: "文档 / 表格", hint: "PDF / Word / Excel", icon: "file-text" }
+  ];
+
+  const AUTO_SYNC_CONNECTORS = [
+    { name: "销售系统 / CRM", mode: "API", status: "待授权", icon: "layers" },
+    { name: "录音 / 会议工具", mode: "服务商接口", status: "待接入", icon: "audio" },
+    { name: "飞书 / 企业微信", mode: "授权连接", status: "待授权", icon: "chat" },
+    { name: "邮箱 / 网盘", mode: "附件同步", status: "待接入", icon: "file-text" }
+  ];
+
+  const TEXT_FILE_EXTENSIONS = ["txt", "md", "csv", "json", "html"];
 
   let customData = loadCustomData();
   let projects = [];
@@ -39,7 +57,8 @@
     main: document.getElementById("main"),
     drawer: document.getElementById("drawer-root"),
     mobileTopbar: document.getElementById("mobile-topbar"),
-    mobileTabs: document.getElementById("mobile-tabbar")
+    mobileTabs: document.getElementById("mobile-tabbar"),
+    toast: document.getElementById("toast-root")
   };
 
   const ICONS = {
@@ -228,6 +247,20 @@
         });
     });
 
+    const source = sourceById[sourceId];
+    if (source?.rawText) {
+      const key = `${sourceId}|${source.rawText}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        items.push({
+          sourceId,
+          meta: source.meta,
+          quote: source.rawText,
+          source
+        });
+      }
+    }
+
     return items;
   }
 
@@ -238,6 +271,7 @@
   function renderSidebar() {
     const totalPending = pendingAll().length;
     const isHome = state.view === "home";
+    const isIngest = state.view === "ingest";
 
     const projectItems = projects
       .map((project) => {
@@ -284,6 +318,15 @@
           <span class="nav-label">提醒中心</span>
           <span class="nav-count">${totalPending}</span>
         </button>
+        <button
+          type="button"
+          class="nav-item ${isIngest ? "is-active" : ""}"
+          data-action="go-ingest"
+          aria-current="${isIngest ? "page" : "false"}"
+        >
+          <span class="nav-icon">${icon("link")}</span>
+          <span class="nav-label">接入资料</span>
+        </button>
       </nav>
 
       <section class="sidebar-section" aria-label="客户项目">
@@ -315,6 +358,7 @@
     const totalPending = pendingAll().length;
     const isHome = state.view === "home";
     const isProjects = state.view === "projects" || state.view === "project";
+    const isIngest = state.view === "ingest";
 
     els.mobileTopbar.innerHTML = `
       <span class="brand-mark brand-mark--mobile" aria-hidden="true">${icon("arrow-up-right")}</span>
@@ -344,6 +388,15 @@
         ${icon("layers")}
         <span>项目</span>
         <span class="tab-badge">${projects.length}</span>
+      </button>
+      <button
+        type="button"
+        class="tab-item ${isIngest ? "is-active" : ""}"
+        data-action="go-ingest"
+        aria-current="${isIngest ? "page" : "false"}"
+      >
+        ${icon("link")}
+        <span>接入</span>
       </button>
     `;
   }
@@ -648,7 +701,11 @@
           <span class="source-card-name">${escapeHtml(source.name)}</span>
           <span class="source-card-meta">${escapeHtml(source.meta)}</span>
         </span>
-        <span class="source-card-count">${count}<small>处引用</small></span>
+        ${
+          source.status
+            ? `<span class="source-card-status">${escapeHtml(source.status)}</span>`
+            : `<span class="source-card-count">${count}<small>处引用</small></span>`
+        }
       </button>
     `;
   }
@@ -712,6 +769,104 @@
             .join("")}
         </ul>
       </article>
+    `;
+  }
+
+  function renderRecentImport(source) {
+    const link = customData.links.find((item) => item.sourceId === source.id);
+    const project = link ? projectById[link.projectId] : null;
+    return `
+      <button
+        type="button"
+        class="recent-source"
+        data-action="source-evidence"
+        data-source-id="${escapeHtml(source.id)}"
+      >
+        <span class="recent-source-icon">${icon(source.icon)}</span>
+        <span class="recent-source-copy">
+          <strong>${escapeHtml(source.name)}</strong>
+          <span>${escapeHtml(project?.name || "未关联项目")} · ${escapeHtml(source.type)}</span>
+        </span>
+        <span class="recent-source-status">${escapeHtml(source.status || "已接入")}</span>
+      </button>
+    `;
+  }
+
+  function renderIngestPage() {
+    const imported = customData.sources
+      .filter((source) => source.origin === "import")
+      .sort((a, b) => (b.importedAt || 0) - (a.importedAt || 0))
+      .slice(0, 5);
+
+    return `
+      <div class="content content--ingest">
+        <header class="page-head page-head--ingest">
+          <div class="page-head-copy">
+            <h1 class="page-title">接入资料</h1>
+          </div>
+          <button type="button" class="btn-primary btn-small" data-action="import-source">
+            ${icon("plus")}<span>导入资料</span>
+          </button>
+        </header>
+
+        ${
+          imported.length
+            ? `<section class="ingest-section">
+                <div class="ingest-section-head">
+                  <h2>最近接入</h2>
+                </div>
+                <div class="recent-list">${imported.map(renderRecentImport).join("")}</div>
+              </section>`
+            : ""
+        }
+
+        <section class="ingest-section">
+          <div class="ingest-section-head">
+            <h2>手动入口</h2>
+            <span class="ingest-status">当前可用</span>
+          </div>
+          <div class="entry-grid">
+            ${INGEST_CHANNELS.map(
+              (channel) => `
+                <button
+                  type="button"
+                  class="entry-card"
+                  data-action="import-source"
+                  data-source-type="${escapeHtml(channel.type)}"
+                >
+                  <span class="entry-icon">${icon(channel.icon)}</span>
+                  <span class="entry-copy">
+                    <strong>${escapeHtml(channel.title)}</strong>
+                    <span>${escapeHtml(channel.hint)}</span>
+                  </span>
+                  <span class="entry-plus">${icon("plus")}</span>
+                </button>
+              `
+            ).join("")}
+          </div>
+        </section>
+
+        <section class="ingest-section">
+          <div class="ingest-section-head">
+            <h2>自动同步</h2>
+            <span class="ingest-status ingest-status--muted">待接入</span>
+          </div>
+          <div class="connector-list">
+            ${AUTO_SYNC_CONNECTORS.map(
+              (connector) => `
+                <div class="connector-row">
+                  <span class="connector-icon">${icon(connector.icon)}</span>
+                  <span class="connector-copy">
+                    <strong>${escapeHtml(connector.name)}</strong>
+                    <span>${escapeHtml(connector.mode)}</span>
+                  </span>
+                  <span class="connector-state">${escapeHtml(connector.status)}</span>
+                </div>
+              `
+            ).join("")}
+          </div>
+        </section>
+      </div>
     `;
   }
 
@@ -837,11 +992,14 @@
                 <div>
                   <h2 class="section-title">来源材料</h2>
                 </div>
+                <button type="button" class="mini-action" data-action="go-ingest">
+                  ${icon("plus")}<span>接入</span>
+                </button>
               </div>
               ${
                 projectSources
                   ? `<div class="source-list">${projectSources}</div>`
-                  : `<p class="source-empty">还没有来源材料。添加提醒时，可以一起记录来源。</p>`
+                  : `<p class="source-empty">还没有来源材料。可以到「接入资料」导入项目卡、转写或文档。</p>`
               }
             </section>
           </aside>
@@ -857,13 +1015,17 @@
         ? renderHome()
         : state.view === "projects"
           ? renderProjectsPage()
-          : renderProject();
+          : state.view === "ingest"
+            ? renderIngestPage()
+            : renderProject();
     document.title =
       state.view === "home"
         ? "提醒中心 · 下一步"
         : state.view === "projects"
           ? "客户项目 · 下一步"
-          : `${currentProject()?.name || "项目"} · 下一步`;
+          : state.view === "ingest"
+            ? "接入资料 · 下一步"
+            : `${currentProject()?.name || "项目"} · 下一步`;
 
     if (focusId) {
       state.focusId = null;
@@ -888,9 +1050,9 @@
     }
   }
 
-  function renderEvidenceItems(items) {
+  function renderEvidenceItems(items, emptyMessage) {
     if (!items.length) {
-      return `<p class="drawer-empty">这份来源暂时没有可展示的摘录。</p>`;
+      return `<p class="drawer-empty">${escapeHtml(emptyMessage || "这份来源暂时没有可展示的摘录。")}</p>`;
     }
     return `
       <div class="evidence-list">
@@ -942,7 +1104,7 @@
             <strong>${escapeHtml(drawer.context)}</strong>
             ${drawer.meta ? `<span>${escapeHtml(drawer.meta)}</span>` : ""}
           </div>
-          ${renderEvidenceItems(drawer.items)}
+          ${renderEvidenceItems(drawer.items, drawer.emptyMessage)}
         </div>
         <footer class="drawer-foot">
           ${icon("link")}
@@ -1268,6 +1430,66 @@
     `;
   }
 
+  function renderImportForm(drawer) {
+    const projectOptions = projects
+      .map(
+        (project) =>
+          `<option value="${escapeHtml(project.id)}" ${project.id === drawer.projectId ? "selected" : ""}>${escapeHtml(project.name)}</option>`
+      )
+      .join("");
+    const typeOptions = INGEST_CHANNELS.map(
+      (channel) =>
+        `<option value="${escapeHtml(channel.type)}" ${channel.type === drawer.sourceType ? "selected" : ""}>${escapeHtml(channel.title)}</option>`
+    ).join("");
+
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭导入资料"></button>
+      <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">接入资料</div>
+            <h2 class="drawer-title" id="drawer-title">导入一份资料</h2>
+            <div class="drawer-subtitle">进入同一个项目资料库，等待 AI 提取为提醒。</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+        <form class="drawer-form" data-form="import-source" autocomplete="off">
+          <div class="drawer-body form-body">
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">归属项目</span>
+                <select class="text-input" name="projectId">${projectOptions}</select>
+              </label>
+              <label class="field">
+                <span class="field-label">资料入口</span>
+                <select class="text-input" name="sourceType">${typeOptions}</select>
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">资料名称</span>
+              <input class="text-input" name="sourceName" placeholder="例如：1218 上午现场录音转写" />
+            </label>
+            <label class="field">
+              <span class="field-label">粘贴内容</span>
+              <textarea class="text-area" name="content" rows="6" placeholder="把项目卡、转写、随记或聊天记录粘贴到这里。"></textarea>
+            </label>
+            <label class="field">
+              <span class="field-label">或选择文件</span>
+              <input class="text-input file-input" type="file" name="file" accept=".txt,.md,.csv,.json,.html,.pdf,.doc,.docx,.xls,.xlsx" />
+            </label>
+            <p class="form-note">${icon("link")} 可直接粘贴，或选择文件；文本文件会读取内容，PDF / Word / Excel 先登记，解析待接入。</p>
+          </div>
+          <footer class="form-actions">
+            <button type="button" class="btn-ghost" data-action="close-drawer">取消</button>
+            <button type="submit" class="btn-primary">接入</button>
+          </footer>
+        </form>
+      </aside>
+    `;
+  }
+
   function renderDrawer() {
     if (!state.drawer) {
       els.drawer.innerHTML = "";
@@ -1280,6 +1502,8 @@
       els.drawer.innerHTML = renderProjectForm();
     } else if (drawer.kind === "reminder-form") {
       els.drawer.innerHTML = renderReminderForm(drawer);
+    } else if (drawer.kind === "import-form") {
+      els.drawer.innerHTML = renderImportForm(drawer);
     } else {
       els.drawer.innerHTML = renderEvidenceDrawer(drawer);
     }
@@ -1308,7 +1532,11 @@
       title: source.type,
       context: source.name,
       meta: source.meta,
-      items: evidenceForSource(sourceId)
+      items: evidenceForSource(sourceId),
+      emptyMessage:
+        source.status === "待解析"
+          ? "文件已登记，当前版本不解析此格式；接入文件解析服务后，这里会显示提取出的原文。"
+          : undefined
     };
     renderDrawer();
   }
@@ -1410,6 +1638,91 @@
     renderAll({ resetScroll: true });
   }
 
+  function showToast(message) {
+    if (!els.toast) return;
+    els.toast.textContent = message;
+    els.toast.classList.add("is-visible");
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => {
+      els.toast.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  function fileExtension(name) {
+    const parts = String(name || "").toLowerCase().split(".");
+    return parts.length > 1 ? parts.pop() : "";
+  }
+
+  async function addImportedSourceFromForm(form) {
+    const values = Object.fromEntries(new FormData(form).entries());
+    const fileInput = form.querySelector('input[name="file"]');
+    const file = fileInput?.files?.[0] || null;
+    let content = trimValue(values.content);
+    let fileName = "";
+    let pendingParse = false;
+
+    if (file) {
+      fileName = file.name;
+      if (TEXT_FILE_EXTENSIONS.includes(fileExtension(file.name))) {
+        try {
+          content = await file.text();
+        } catch (error) {
+          showToast("文件读取失败，请重试");
+          return;
+        }
+      } else {
+        pendingParse = true;
+      }
+    }
+
+    if (!content && !file) {
+      showToast("请粘贴内容或选择文件");
+      return;
+    }
+
+    const projectId =
+      trimValue(values.projectId) || state.projectId || projects[0]?.id || null;
+    if (!projectId || !projectById[projectId]) {
+      showToast("请选择归属项目");
+      return;
+    }
+
+    const sourceType = trimValue(values.sourceType) || "项目卡";
+    const sourceMeta = SOURCE_TYPE_META[sourceType] || SOURCE_TYPE_META["项目卡"];
+    const sourceName =
+      trimValue(values.sourceName) || fileName || "未命名资料";
+    const status = pendingParse ? "待解析" : "待AI提取";
+    const sourceId = `import-source-${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 6)}`;
+    const meta = `${file ? (pendingParse ? "文件登记" : "文件导入") : "粘贴导入"} · ${todayStamp()}`;
+    const source = {
+      id: sourceId,
+      type: sourceType,
+      name: sourceName,
+      meta,
+      hint: sourceMeta.hint,
+      icon: sourceMeta.icon,
+      status,
+      origin: "import",
+      importedAt: Date.now(),
+      fileName,
+      rawText: pendingParse ? "" : content
+    };
+
+    customData.sources.push(source);
+    customData.links.push({ projectId, sourceId });
+    saveCustomData();
+    rebuildData();
+    state.view = "ingest";
+    state.projectId = projectId;
+    state.focusId = null;
+    state.drawer = null;
+    renderDrawer();
+    renderAll({ resetScroll: true });
+    showToast(pendingParse ? "文件已登记，待解析" : "资料已接入，待 AI 提取");
+  }
+
   function addReminderFromForm(form, projectId) {
     const values = Object.fromEntries(new FormData(form).entries());
     const sourceType = trimValue(values.sourceType) || "手动记录";
@@ -1496,6 +1809,21 @@
         renderDrawer();
         renderAll({ resetScroll: true });
         break;
+      case "go-ingest":
+        state.view = "ingest";
+        state.focusId = null;
+        state.drawer = null;
+        renderDrawer();
+        renderAll({ resetScroll: true });
+        break;
+      case "import-source":
+        state.drawer = {
+          kind: "import-form",
+          sourceType: target.dataset.sourceType || "项目卡",
+          projectId: state.projectId || projects[0]?.id || null
+        };
+        renderDrawer();
+        break;
       case "new-project":
         state.drawer = { kind: "project-form" };
         renderDrawer();
@@ -1555,7 +1883,7 @@
       handleAction(target);
     });
 
-    document.addEventListener("submit", (event) => {
+    document.addEventListener("submit", async (event) => {
       const form = event.target.closest("form[data-form]");
       if (!form) return;
       event.preventDefault();
@@ -1563,6 +1891,8 @@
         addProjectFromForm(form);
       } else if (form.dataset.form === "new-reminder" && state.drawer?.projectId) {
         addReminderFromForm(form, state.drawer.projectId);
+      } else if (form.dataset.form === "import-source") {
+        await addImportedSourceFromForm(form);
       }
     });
 
