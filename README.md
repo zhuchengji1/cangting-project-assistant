@@ -70,7 +70,7 @@
 - [使用说明.md](<使用说明.md>)：面向销售内部的使用手册和 3 分钟演示脚本
 - [原型入口](<prototype/index.html>)：纯静态 HTML/CSS/JS
 - [截图](<screenshots/v0.11>)：v0.12 产品卡、项目判断与手机端适配见 [screenshots/v0.12](<screenshots/v0.12>)；v0.11 首页项目分组与折叠、AI 左侧栏图标、GPT 式对话和手机端；更早截图在 `screenshots/v0.10/`、`screenshots/v0.9/`、`screenshots/v0.8/`、`screenshots/v0.7/` 与 `screenshots/`
-- [演示视频](<video/沧汀项目助手_演示.mp4>)：2 分 12 秒，产品卡 → 渠道接入 → 来源 → AI 对话（带入项目判断）/文件 → 林可审核 → 人工分发；带中文旁白和字幕，说明见 [video/README.md](<video/README.md>)
+- [演示视频](<video/沧汀项目助手_演示.mp4>)：2 分 36 秒，S2 产品卡 → 项目产品卡 → 渠道接入 → 来源 → AI 对话（带入判断与产品）/文件 → 林可审核 → 人工分发；带中文旁白和字幕，说明见 [video/README.md](<video/README.md>)
 - [样例模板](<samples/望桐桥巡查影像目录-样例-草稿.html>)：R1 的一页样例 AI 帮办草稿（占位素材，待替换与审核）
 
 本机预览：**http://127.0.0.1:4173/**
