@@ -475,7 +475,7 @@ button:focus-visible {
   width: 100%;
   max-width: 1128px;
   margin: 0 auto;
-  padding: 44px 48px 58px;
+  padding: 30px 40px 38px;
   animation: contentIn 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -516,10 +516,10 @@ button:focus-visible {
 .page-title {
   margin-top: 0;
   color: var(--ink);
-  font-size: 43px;
+  font-size: 34px;
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.12;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
 }
 
 .page-lede {
@@ -565,9 +565,9 @@ button:focus-visible {
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 24px;
-  padding-bottom: 18px;
+  gap: 6px;
+  margin-top: 14px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -578,14 +578,14 @@ button:focus-visible {
 .filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 13px;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(255, 253, 248, 0.35);
   color: #5e625b;
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
   transition: 160ms ease;
@@ -637,13 +637,13 @@ button:focus-visible {
 .filter-count {
   display: grid;
   place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
   background: #efe9dd;
   color: #706f65;
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 700;
 }
 
@@ -657,30 +657,30 @@ button:focus-visible {
 /* ------------------------------------------------------------------ */
 
 .group {
-  margin-top: 26px;
+  margin-top: 18px;
 }
 
 .group-head {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 11px;
+  gap: 9px;
+  margin-bottom: 7px;
 }
 
 .group-icon {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 28px;
+  height: 28px;
   flex: none;
-  border-radius: 11px;
+  border-radius: 9px;
   color: var(--cat-ink);
   background: var(--cat-bg);
 }
 
 .group-icon .icon {
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
 }
 
 .group-copy {
@@ -699,7 +699,7 @@ button:focus-visible {
 
 .group-title {
   color: var(--ink);
-  font-size: 15.5px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -726,18 +726,18 @@ button:focus-visible {
 .reminder-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .reminder-card {
   position: relative;
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
-  gap: 13px;
+  gap: 10px;
   align-items: flex-start;
-  padding: 14px 14px 14px 18px;
+  padding: 10px 11px 10px 14px;
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 13px;
   background: var(--paper);
   box-shadow: inset 3px 0 0 var(--cat);
   transition:
@@ -833,9 +833,9 @@ button:focus-visible {
   border: 0;
   background: transparent;
   color: #2c3b34;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.65;
+  line-height: 1.55;
   text-align: left;
   cursor: pointer;
   transition: color 140ms ease;
@@ -847,20 +847,20 @@ button:focus-visible {
 
 .reminder-title {
   color: #2c3b34;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .reminder-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 12px;
-  margin-top: 7px;
+  gap: 4px 10px;
+  margin-top: 4px;
   color: #8b8b7e;
-  font-size: 11.5px;
-  line-height: 1.55;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
 .meta-item {
@@ -927,14 +927,14 @@ button:focus-visible {
 
 .next-line {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   width: 100%;
-  margin-top: 10px;
-  padding-top: 9px;
+  margin-top: 7px;
+  padding-top: 7px;
   border-top: 1px dashed #e8e0d1;
   color: #687168;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
 .next-label {
@@ -1173,8 +1173,8 @@ button:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-bottom: 23px;
-  padding: 4px 0;
+  margin-bottom: 14px;
+  padding: 2px 0;
   border: 0;
   background: transparent;
   color: #7a7567;
@@ -1207,18 +1207,18 @@ button:focus-visible {
   max-width: 790px;
   margin-top: 0;
   color: var(--ink);
-  font-size: 39px;
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: -0.05em;
-  line-height: 1.22;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
 }
 
 .project-tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-  margin-top: 13px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .project-code {
@@ -1237,13 +1237,13 @@ button:focus-visible {
 .project-tag {
   display: inline-flex;
   align-items: center;
-  height: 25px;
-  padding: 0 9px;
+  height: 22px;
+  padding: 0 8px;
   border: 1px solid #e0d7c5;
   border-radius: 999px;
   color: #656c62;
   background: rgba(255, 253, 248, 0.55);
-  font-size: 11px;
+  font-size: 10.5px;
 }
 
 .project-tag-muted {
@@ -1278,14 +1278,14 @@ button:focus-visible {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  margin-top: 17px;
+  margin-top: 9px;
 }
 
 .project-lede {
   max-width: 830px;
   color: #5f6861;
-  font-size: 13.5px;
-  line-height: 1.8;
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 
 .ai-tag {
@@ -1311,9 +1311,9 @@ button:focus-visible {
 .project-meta-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  margin: 23px 0 25px;
-  padding: 19px 0;
+  gap: 18px;
+  margin: 14px 0 16px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -1322,7 +1322,7 @@ button:focus-visible {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .meta-label {
@@ -1347,9 +1347,9 @@ button:focus-visible {
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 15px;
-  margin-bottom: 32px;
-  padding: 17px 19px;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
   border: 0;
   border-radius: 18px;
   color: #fffaf0;
@@ -1372,10 +1372,10 @@ button:focus-visible {
 .brief-banner-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   flex: none;
-  border-radius: 13px;
+  border-radius: 11px;
   color: #e5be83;
   background: rgba(226, 189, 129, 0.13);
 }
@@ -1394,7 +1394,7 @@ button:focus-visible {
 }
 
 .brief-banner-title {
-  font-size: 14.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -1416,10 +1416,120 @@ button:focus-visible {
   height: 19px;
 }
 
+.chain-panel {
+  margin-bottom: 18px;
+}
+
+.chain-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chain-card {
+  padding: 10px 12px;
+  border: 1px solid #e1d7c5;
+  border-radius: 13px;
+  background: rgba(255, 252, 244, 0.72);
+}
+
+.chain-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.chain-head strong {
+  color: #3c4a40;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chain-head span {
+  color: #9a8e79;
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.chain-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.chain-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.chain-step-no {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  border-radius: 50%;
+  color: #9c8e77;
+  background: #f1ebe0;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.chain-step-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.chain-step-copy strong {
+  color: #5d6258;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.chain-step-copy span {
+  color: #9c9586;
+  font-size: 9px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.chain-step.is-current .chain-step-no {
+  color: #8b602d;
+  background: #f2dfc0;
+}
+
+.chain-step.is-current .chain-step-copy strong {
+  color: #78572c;
+}
+
+.chain-step.is-current .chain-step-copy span {
+  color: #a1743b;
+}
+
+.chain-step.is-done .chain-step-no {
+  color: #386b51;
+  background: #dfede1;
+}
+
+.chain-step.is-done .chain-step-copy span {
+  color: #7d9a86;
+}
+
+.chain-step.is-blocked {
+  opacity: 0.7;
+}
+
 .project-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.52fr) minmax(280px, 0.85fr);
-  gap: 36px;
+  gap: 24px;
   align-items: start;
 }
 
@@ -1430,7 +1540,7 @@ button:focus-visible {
 .project-aside {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -1439,11 +1549,11 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 15px;
+  margin-bottom: 9px;
 }
 
 .section-head--compact {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .section-kicker {
@@ -1457,7 +1567,7 @@ button:focus-visible {
 .section-title {
   margin-top: 0;
   color: var(--ink);
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -1479,13 +1589,13 @@ button:focus-visible {
 .boundary-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .boundary-card {
-  padding: 14px 14px 15px;
+  padding: 10px 11px 11px;
   border: 1px solid #e8dfcf;
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(251, 248, 241, 0.7);
 }
 
@@ -1499,12 +1609,12 @@ button:focus-visible {
 .boundary-label {
   display: inline-flex;
   align-items: center;
-  min-height: 22px;
-  padding: 0 7px;
+  min-height: 20px;
+  padding: 0 6px;
   border-radius: 6px;
   color: #8d6c3b;
   background: #f1e5d1;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 600;
 }
 
@@ -1530,34 +1640,34 @@ button:focus-visible {
 }
 
 .boundary-title {
-  margin-top: 9px;
+  margin-top: 6px;
   color: #3d483f;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .boundary-text {
-  margin-top: 5px;
+  margin-top: 3px;
   color: #6c6f65;
-  font-size: 11.5px;
-  line-height: 1.7;
+  font-size: 10.5px;
+  line-height: 1.55;
 }
 
 .source-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .source-card {
   display: flex;
   align-items: center;
   width: 100%;
-  gap: 10px;
-  padding: 11px;
+  gap: 8px;
+  padding: 8px;
   border: 1px solid #e7dfd0;
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(255, 253, 248, 0.7);
   cursor: pointer;
   text-align: left;
@@ -1573,17 +1683,17 @@ button:focus-visible {
 .source-card-icon {
   display: grid;
   place-items: center;
-  width: 35px;
-  height: 35px;
+  width: 30px;
+  height: 30px;
   flex: none;
-  border-radius: 10px;
+  border-radius: 9px;
   color: #88734e;
   background: #f3ecdd;
 }
 
 .source-card-icon .icon {
-  width: 17px;
-  height: 17px;
+  width: 15px;
+  height: 15px;
 }
 
 .source-card-copy {
@@ -1596,7 +1706,7 @@ button:focus-visible {
 
 .source-card-type {
   color: #3b473f;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -1710,8 +1820,8 @@ button:focus-visible {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 18px;
-  padding: 26px 28px 20px;
+  gap: 14px;
+  padding: 18px 22px 14px;
   border-bottom: 1px solid #e8e1d2;
   background: var(--paper);
 }
@@ -1721,9 +1831,9 @@ button:focus-visible {
 }
 
 .drawer-title {
-  margin-top: 5px;
+  margin-top: 3px;
   color: var(--ink);
-  font-size: 23px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.35;
@@ -1732,8 +1842,8 @@ button:focus-visible {
 .icon-button {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   flex: none;
   padding: 0;
   border: 1px solid #e1d8c8;
@@ -1758,7 +1868,7 @@ button:focus-visible {
 .drawer-body {
   flex: 1;
   min-height: 0;
-  padding: 22px 28px 28px;
+  padding: 14px 22px 18px;
   overflow-y: auto;
 }
 
@@ -2118,8 +2228,8 @@ button:focus-visible {
 .project-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 30px;
+  gap: 10px;
+  margin-top: 18px;
 }
 
 .project-tile {
@@ -2127,11 +2237,11 @@ button:focus-visible {
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  min-height: 190px;
-  padding: 18px;
+  gap: 6px;
+  min-height: 128px;
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 15px;
   background: var(--paper);
   box-shadow: 0 7px 24px rgba(25, 40, 33, 0.035);
   cursor: pointer;
@@ -2162,7 +2272,7 @@ button:focus-visible {
   gap: 3px;
   color: var(--forest);
   font-family: var(--serif);
-  font-size: 24px;
+  font-size: 21px;
   line-height: 1;
 }
 
@@ -2174,25 +2284,25 @@ button:focus-visible {
 
 .project-tile-name {
   color: var(--ink);
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.35;
 }
 
 .project-tile-meta {
   color: #7c7f75;
-  font-size: 11.5px;
-  line-height: 1.5;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .project-tile-next {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  margin-top: 2px;
+  margin-top: 1px;
   color: #9d643e;
-  font-size: 11.5px;
-  line-height: 1.5;
+  font-size: 11px;
+  line-height: 1.4;
 }
 
 .project-tile-next .icon {
@@ -2220,14 +2330,14 @@ button:focus-visible {
 
 .project-add-tile {
   display: flex;
-  min-height: 190px;
+  min-height: 128px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 20px;
+  gap: 6px;
+  padding: 14px;
   border: 1px dashed #d7cdb9;
-  border-radius: 18px;
+  border-radius: 15px;
   background: rgba(255, 253, 248, 0.35);
   color: #837b6b;
   cursor: pointer;
@@ -2307,16 +2417,16 @@ button:focus-visible {
 }
 
 .deliverable-card {
-  padding: 15px 15px 16px;
+  padding: 10px 11px 11px;
   border: 1px solid #e2d9c8;
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(255, 252, 244, 0.78);
 }
 
 .deliverable-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -2337,24 +2447,24 @@ button:focus-visible {
 }
 
 .deliverable-title {
-  margin-top: 9px;
+  margin-top: 6px;
   color: #36443b;
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.5;
 }
 
 .deliverable-note {
-  margin-top: 5px;
+  margin-top: 3px;
   color: #777a70;
-  font-size: 11.5px;
-  line-height: 1.65;
+  font-size: 10.5px;
+  line-height: 1.5;
 }
 
 .deliverable-list {
-  gap: 6px;
-  margin-top: 11px;
-  padding-top: 10px;
+  gap: 4px;
+  margin-top: 7px;
+  padding-top: 6px;
   border-top: 1px dashed #e5dccd;
 }
 
@@ -2363,8 +2473,8 @@ button:focus-visible {
   align-items: flex-start;
   gap: 6px;
   color: #60675e;
-  font-size: 11px;
-  line-height: 1.55;
+  font-size: 10.5px;
+  line-height: 1.45;
 }
 
 .deliverable-list li .icon {
@@ -2375,7 +2485,7 @@ button:focus-visible {
 }
 
 .source-empty {
-  padding: 18px;
+  padding: 12px;
   border: 1px dashed #ddd3c0;
   border-radius: 13px;
   color: #989283;
@@ -2669,20 +2779,20 @@ button:focus-visible {
 .assist-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 .assist-task {
-  padding: 12px 13px;
+  padding: 9px 11px;
   border: 1px solid #e2d8c6;
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(255, 252, 244, 0.75);
 }
 
 .agent-strip {
-  padding: 10px 13px;
+  padding: 8px 11px;
   border: 1px solid #dce5dc;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #f4f8f3;
 }
 
@@ -2781,8 +2891,8 @@ button:focus-visible {
 }
 
 .assist-text {
-  min-height: 146px;
-  line-height: 1.75;
+  min-height: 120px;
+  line-height: 1.6;
 }
 
 .assist-text[readonly] {
@@ -2791,9 +2901,9 @@ button:focus-visible {
 }
 
 .assist-missing {
-  padding: 12px 13px;
+  padding: 9px 11px;
   border: 1px dashed #dfcfb2;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fcf6e9;
 }
 
@@ -2830,9 +2940,9 @@ button:focus-visible {
 }
 
 .assist-review-box {
-  padding: 12px 13px;
+  padding: 9px 11px;
   border: 1px solid #e2d8c6;
-  border-radius: 12px;
+  border-radius: 10px;
   background: rgba(255, 253, 248, 0.6);
 }
 
@@ -2884,8 +2994,8 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 28px 10px;
+  gap: 7px;
+  padding: 9px 22px 7px;
   border-top: 1px solid #e8e1d2;
   background: #faf6ec;
 }
@@ -2910,7 +3020,7 @@ button:focus-visible {
   align-items: center;
   justify-content: flex-end;
   gap: 5px;
-  padding: 0 28px 15px;
+  padding: 0 22px 10px;
   background: #faf6ec;
   color: #918b7e;
   font-size: 10px;
@@ -2931,16 +3041,16 @@ button:focus-visible {
 }
 
 .brand-mark--mobile {
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
   transform: none;
   box-shadow: none;
 }
 
 .brand-mark--mobile .icon {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 .mobile-brand {
@@ -3045,14 +3155,14 @@ button:focus-visible {
 .form-body {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 10px;
 }
 
 .field {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .field-label {
@@ -3073,7 +3183,7 @@ button:focus-visible {
 .field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
 }
 
 .text-input,
@@ -3085,8 +3195,8 @@ button:focus-visible {
   background: #fffdf8;
   color: #2f3d35;
   font: inherit;
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 12px;
+  line-height: 1.5;
   outline: none;
   transition:
     border-color 150ms ease,
@@ -3094,8 +3204,8 @@ button:focus-visible {
 }
 
 .text-input {
-  height: 38px;
-  padding: 0 11px;
+  height: 34px;
+  padding: 0 9px;
 }
 
 .file-input {
@@ -3118,8 +3228,8 @@ button:focus-visible {
 
 .text-area {
   resize: vertical;
-  min-height: 82px;
-  padding: 9px 11px;
+  min-height: 68px;
+  padding: 7px 9px;
 }
 
 .text-input::placeholder,
@@ -3391,10 +3501,10 @@ button:focus-visible {
     z-index: 60;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
-    min-height: 56px;
-    padding: max(9px, env(safe-area-inset-top)) 18px 9px;
+    min-height: 50px;
+    padding: max(7px, env(safe-area-inset-top)) 14px 7px;
     border-bottom: 1px solid rgba(220, 211, 195, 0.78);
     background: rgba(252, 249, 241, 0.92);
     -webkit-backdrop-filter: blur(16px);
@@ -3409,8 +3519,8 @@ button:focus-visible {
     z-index: 50;
     display: flex;
     justify-content: center;
-    gap: 6px;
-    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    gap: 4px;
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom));
     border-top: 1px solid rgba(220, 211, 195, 0.82);
     background: rgba(255, 252, 245, 0.95);
     -webkit-backdrop-filter: blur(16px);
@@ -3429,14 +3539,14 @@ button:focus-visible {
     height: auto;
     min-height: 0;
     overflow: visible;
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
   }
 
   .content,
   .content--project,
   .content--projects {
     max-width: none;
-    padding: 18px 18px 28px;
+    padding: 12px 14px 22px;
   }
 
   .page-head,
@@ -3452,12 +3562,12 @@ button:focus-visible {
   }
 
   .page-title {
-    font-size: 30px;
+    font-size: 26px;
   }
 
   .project-title {
-    font-size: 28px;
-    line-height: 1.32;
+    font-size: 24px;
+    line-height: 1.25;
   }
 
   .page-lede {
@@ -3508,8 +3618,8 @@ button:focus-visible {
   .filter-bar {
     flex-wrap: nowrap;
     gap: 5px;
-    margin-top: 16px;
-    padding-bottom: 14px;
+    margin-top: 9px;
+    padding-bottom: 9px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -3529,10 +3639,10 @@ button:focus-visible {
 
   .filter-chip {
     flex: none;
-    min-height: 34px;
+    min-height: 30px;
     gap: 4px;
     padding: 0 7px;
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .filter-count {
@@ -3540,19 +3650,33 @@ button:focus-visible {
   }
 
   .group {
-    margin-top: 18px;
+    margin-top: 13px;
+  }
+
+  .chain-panel {
+    margin-bottom: 12px;
+  }
+
+  .chain-list {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .chain-card {
+    padding: 8px 10px;
   }
 
   .tab-item {
     min-width: 80px;
+    padding: 5px 10px 4px;
   }
 
   .ingest-section {
-    margin-top: 22px;
+    margin-top: 18px;
   }
 
   .ingest-section-head {
-    margin-bottom: 9px;
+    margin-bottom: 7px;
   }
 
   .ingest-section-head h2 {
@@ -3560,17 +3684,17 @@ button:focus-visible {
   }
 
   .entry-grid {
-    gap: 8px;
+    gap: 6px;
   }
 
   .entry-card {
-    gap: 8px;
-    padding: 11px 10px;
+    gap: 7px;
+    padding: 9px 9px;
   }
 
   .entry-icon {
-    width: 32px;
-    height: 32px;
+    width: 29px;
+    height: 29px;
   }
 
   .entry-plus {
@@ -3582,16 +3706,16 @@ button:focus-visible {
   }
 
   .connector-list {
-    grid-template-columns: 1fr;
-    gap: 7px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .connector-row {
-    padding: 10px 11px;
+    padding: 8px 9px;
   }
 
   .recent-source {
-    padding: 10px 11px;
+    padding: 8px 9px;
   }
 
   .toast {
@@ -3603,24 +3727,24 @@ button:focus-visible {
   }
 
   .group-icon {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
   }
 
   .group-title {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .reminder-card {
-    grid-template-columns: 24px minmax(0, 1fr) auto;
-    gap: 10px;
-    padding: 13px 10px 13px 15px;
-    border-radius: 15px;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 8px 9px 11px;
+    border-radius: 12px;
   }
 
   .check-button {
-    width: 26px;
-    height: 26px;
+    width: 23px;
+    height: 23px;
     border-width: 1.5px;
   }
 
@@ -3631,14 +3755,14 @@ button:focus-visible {
 
   .reminder-title-button,
   .reminder-title {
-    font-size: 13.5px;
-    line-height: 1.6;
+    font-size: 12.5px;
+    line-height: 1.5;
   }
 
   .reminder-meta {
-    gap: 4px 9px;
-    margin-top: 6px;
-    font-size: 10.5px;
+    gap: 3px 8px;
+    margin-top: 4px;
+    font-size: 10px;
   }
 
   .meta-project {
@@ -3654,24 +3778,24 @@ button:focus-visible {
   }
 
   .reminder-aside {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 3px;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
     padding-top: 0;
   }
 
   .assist-button {
     min-height: 28px;
     gap: 3px;
-    padding: 3px 3px;
+    padding: 3px 4px;
     font-size: 9px;
   }
 
   .source-button {
-    min-width: 46px;
-    min-height: 32px;
+    min-width: 30px;
+    min-height: 30px;
     justify-content: center;
-    padding: 4px;
+    padding: 3px;
     color: #77776c;
     font-size: 0;
   }
@@ -3686,15 +3810,15 @@ button:focus-visible {
   }
 
   .brief-banner {
-    margin-bottom: 22px;
-    padding: 15px 14px;
-    border-radius: 16px;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 14px;
   }
 
   .brief-banner-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
   }
 
   .brief-banner-title {
@@ -3707,23 +3831,23 @@ button:focus-visible {
 
   .project-summary-row {
     display: block;
-    margin-top: 13px;
+    margin-top: 8px;
   }
 
   .project-lede {
-    font-size: 12.5px;
-    line-height: 1.75;
+    font-size: 11.5px;
+    line-height: 1.6;
   }
 
   .ai-tag {
-    margin-top: 8px;
+    margin-top: 0;
   }
 
   .project-meta-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px 18px;
-    margin: 18px 0 20px;
-    padding: 15px 0;
+    gap: 10px 14px;
+    margin: 11px 0 12px;
+    padding: 10px 0;
   }
 
   .meta-value {
@@ -3740,15 +3864,15 @@ button:focus-visible {
   }
 
   .project-aside {
-    margin-top: 26px;
+    margin-top: 18px;
   }
 
   .aside-block + .aside-block {
-    margin-top: 22px;
+    margin-top: 16px;
   }
 
   .section-title {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .section-head {
@@ -3763,30 +3887,30 @@ button:focus-visible {
 
   .boundary-card,
   .deliverable-card {
-    padding: 13px;
+    padding: 9px;
   }
 
   .boundary-text,
   .deliverable-note {
-    font-size: 11px;
+    font-size: 10.5px;
   }
 
   .source-card {
-    padding: 10px;
+    padding: 8px;
   }
 
   .project-grid {
     grid-template-columns: 1fr;
-    margin-top: 22px;
+    margin-top: 14px;
   }
 
   .project-tile,
   .project-add-tile {
-    min-height: 150px;
+    min-height: 104px;
   }
 
   .project-tile-name {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .drawer {
@@ -3804,27 +3928,27 @@ button:focus-visible {
   }
 
   .drawer-head {
-    padding: 18px 18px 15px;
+    padding: 13px 14px 11px;
   }
 
   .drawer-title {
-    font-size: 21px;
+    font-size: 18px;
   }
 
   .drawer-body {
-    padding: 18px 18px 24px;
+    padding: 14px 14px 18px;
   }
 
   .drawer-foot {
-    padding: 11px 18px calc(11px + env(safe-area-inset-bottom));
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
   }
 
   .form-actions {
-    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
   }
 
   .assist-actions {
-    padding: 10px 18px 8px;
+    padding: 8px 14px 6px;
   }
 
   .assist-actions .btn-primary,
@@ -3835,11 +3959,11 @@ button:focus-visible {
   }
 
   .assist-footnote {
-    padding: 0 18px calc(12px + env(safe-area-inset-bottom));
+    padding: 0 14px calc(8px + env(safe-area-inset-bottom));
   }
 
   .assist-text {
-    min-height: 150px;
+    min-height: 120px;
   }
 
   .drawer--form .drawer-form {
@@ -3870,11 +3994,11 @@ button:focus-visible {
 
 @media (max-width: 560px) {
   .page-title {
-    font-size: 28px;
+    font-size: 24px;
   }
 
   .project-title {
-    font-size: 26px;
+    font-size: 22px;
   }
 
   .project-meta-grid {
@@ -3883,14 +4007,14 @@ button:focus-visible {
 
   .field-row {
     grid-template-columns: 1fr;
-    gap: 13px;
+    gap: 9px;
   }
 
   .drawer-head,
   .drawer-body,
   .drawer-foot {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 
   .brief-redline {
@@ -3904,6 +4028,6 @@ button:focus-visible {
 
   .project-tile,
   .project-add-tile {
-    min-height: 145px;
+    min-height: 100px;
   }
 }

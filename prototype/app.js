@@ -19,17 +19,17 @@
 
   const INGEST_CHANNELS = [
     { type: "项目卡", title: "项目卡", hint: "销售系统 / 表格", icon: "file-text" },
-    { type: "录音转写", title: "录音转写", hint: "录音设备 / 会议转写", icon: "audio" },
-    { type: "销售随记", title: "销售随记", hint: "手机便签 / 文本", icon: "note" },
-    { type: "微信聊天", title: "微信聊天", hint: "微信 / 企业微信", icon: "chat" },
+    { type: "录音转写", title: "录音转写", hint: "录音 / 会议转写", icon: "audio" },
+    { type: "销售随记", title: "销售随记", hint: "便签 / 文本", icon: "note" },
+    { type: "微信聊天", title: "微信聊天", hint: "微信 / 企微", icon: "chat" },
     { type: "文档", title: "文档 / 表格", hint: "PDF / Word / Excel", icon: "file-text" }
   ];
 
   const AUTO_SYNC_CONNECTORS = [
-    { name: "销售系统 / CRM", mode: "API", status: "待授权", icon: "layers" },
-    { name: "录音 / 会议工具", mode: "服务商接口", status: "待接入", icon: "audio" },
-    { name: "飞书 / 企业微信", mode: "授权连接", status: "待授权", icon: "chat" },
-    { name: "邮箱 / 网盘", mode: "附件同步", status: "待接入", icon: "file-text" }
+    { name: "销售系统", mode: "API", status: "待接", icon: "layers" },
+    { name: "录音 / 会议", mode: "接口", status: "待接", icon: "audio" },
+    { name: "飞书 / 企微", mode: "授权", status: "待接", icon: "chat" },
+    { name: "邮箱 / 网盘", mode: "附件", status: "待接", icon: "file-text" }
   ];
 
   const TEXT_FILE_EXTENSIONS = ["txt", "md", "csv", "json", "html"];
@@ -38,90 +38,82 @@
 
   const ASSIST_DRAFTS = {
     R1: {
-      outputLabel: "给贺旭的一页样例说明",
+      outputLabel: "一页样例",
       summary: "已准备一页样例模板和跟进说明；模板暂用占位素材。",
       sample: true,
       draft:
-        "贺工，先发你一版望桐桥巡查一页样例的草稿（已标「样例」，当前用占位素材，不代表望桐实拍）。目录按桥、墩、侧别、文件名和视频时间码组织；7 号/8 号墩和侧别还想请你再确认一下。确认后我替换成可用样片，周一 5 点前发你，麻烦转袁工。",
-      missing: [
-        "把模板中的占位素材替换为可用的其他场景样例图片／视频",
-        "确认 7 号／8 号墩、侧别和日期",
-        "如拿到许工小表，按最终字段调整"
-      ]
+        "贺工，先发望桐桥一页样例草稿（占位素材，已标「样例」，非实拍）。7／8 号墩和侧别请再确认。周一 5 点前发终版，麻烦转袁工。",
+      missing: ["替换占位素材", "确认 7／8 号墩、侧别、日期", "按小表最终字段调整"]
     },
     R2: {
-      outputLabel: "机器报价说明（单独给贺旭）",
+      outputLabel: "机器报价",
       summary: "已准备单独发给贺旭的报价说明，价格和配置保留待补位。",
       draft:
-        "贺工，机器价格我单独发你，抬头开沅砺，不会放进给袁工的版本。标准包和配件配置我按确认后的口径列给你。\n\n机器价格：【待确认】\n标准包：【待确认】\n配件：【待贺旭回复】",
-      missing: ["机器价格", "标准包及配件配置", "确认抬头信息是否完整"]
+        "贺工，机器价格单独发你，抬头沅砺，不进袁工版。\n机器价：【待确认】\n配置：【待确认】\n配件：【待确认】",
+      missing: ["机器价", "标准包／配件", "抬头信息"]
     },
     R3: {
-      outputLabel: "7 号墩表补列后的发送说明",
+      outputLabel: "7 号表补列",
       summary: "已准备补列后的发送说明；源文件缺失，需你先处理并导出 PDF。",
       draft:
-        "贺工，望桐 7 号墩表我补回最右列后重新导出一份 PDF 发你，请查收。如果还有其他列缺失，我再调整。",
-      missing: [
-        "找到望桐 7 号墩表原文件（导出包中没有该 xlsx）",
-        "补回最右列并重新导出 PDF",
-        "发送前核对 7 号／8 号墩与侧别"
-      ]
+        "贺工，望桐 7 号墩表补回最右列，PDF 发你；如仍缺列我再调。",
+      missing: ["7 号墩表原文件", "补最右列，导出 PDF", "核对 7／8 号墩、侧别"]
     },
     R4: {
-      outputLabel: "问闫姐的单桥报价说明",
+      outputLabel: "单桥报价",
       summary: "已把两座、单座和差旅口径整理成一条询问。",
       draft:
-        "闫姐，项目卡上 6.8 万是望桐、南渡两座的口头估算，差旅还没算。现在现场只谈望桐一座，想请你帮我确认：只跑望桐怎么算？差旅要不要单独计？口径确认后我再报给贺旭。",
-      missing: ["闫姐确认的单桥报价", "差旅是否计入", "确认后同步给贺旭"]
+        "闫姐，6.8 万是望桐、南渡两座的口头估算，差旅未算。现在只谈望桐，单桥怎么算？差旅是否单计？",
+      missing: ["单桥价", "差旅口径", "同步贺旭"]
     },
     R5: {
-      outputLabel: "确认 7／8 号墩位置的消息",
+      outputLabel: "确认 7／8 号墩",
       summary: "已整理成向贺旭、袁工核对 7 号、8 号墩位置的说明。",
       draft:
-        "贺工、袁工，关于旧照片里 7 号墩、8 号墩的位置，想再确认一下：许工小表里填的「7号」具体指哪一页、哪个墩？现场看到的 17 是页码，不是 17 号墩。确认后我再按这个口径做一页样例。",
-      missing: ["许工小表中的位置字段", "7／8 号墩与旧照片的对应关系"]
+        "贺工、袁工，许工表里填的「7号」具体指哪页、哪个墩？17 是页码，不是 17 号墩。确认后我再做一页样例。",
+      missing: ["许工小表字段", "7／8 号墩对应"]
     },
     R6: {
-      outputLabel: "确认最终确认版二的消息",
+      outputLabel: "确认版本",
       summary: "已准备向贺旭确认当前有效版本和 17 页含义的消息。",
       draft:
-        "贺工，想跟你确认「最终确认版二」是不是当前有效版本？文件是 17 页，17 是页码，不是 17 号墩。我按这份核对样例，避免用到旧版。",
-      missing: ["确认当前有效版本", "确认是否以最终确认版二为准"]
+        "贺工，「最终确认版二」是当前有效版本吗？17 是页码。我按这版核对样例。",
+      missing: ["当前版本", "最终确认版二"]
     },
     R7: {
-      outputLabel: "确认南渡范围的消息",
+      outputLabel: "确认南渡",
       summary: "已准备向袁工确认望桐、南渡范围的消息。",
       draft:
-        "袁工，项目卡上写的是望桐、南渡两座桥一起看，但现场只确认了望桐。想确认南渡是否进本期范围；如果这期只报望桐，我就按单桥准备，不把南渡写进本期。",
-      missing: ["南渡是否列入本期", "若列入，对应的报价口径"]
+        "袁工，项目卡写了望桐、南渡两座，现场只确认望桐。南渡是否进本期？只报望桐的话，我就按单桥准备。",
+      missing: ["南渡是否进本期", "报价口径"]
     },
     R8: {
-      outputLabel: "公司名取舍的确认消息",
+      outputLabel: "确认公司名",
       summary: "已准备向贺旭确认「公司名先别放」具体范围的消息。",
       draft:
-        "贺工，「公司名先别放」我想再确认一下具体指哪家公司、哪些内容。发给袁工的版本里我会按你的口径去掉，确认后再发。",
-      missing: ["具体公司名及其出现位置", "哪些材料版本需要去掉"]
+        "贺工，「公司名先别放」具体指哪家、哪些内容？发袁工版前我按你的口径去掉。",
+      missing: ["公司名", "出现位置"]
     },
     R9: {
-      outputLabel: "配件确认消息",
+      outputLabel: "确认配件",
       summary: "已准备向贺旭追问配件名称的消息。",
       draft:
-        "贺工，上次你提到干活的人还提了个配件，方便说下具体是什么、是否影响配置和报价吗？我确认后再补进去。",
-      missing: ["配件名称与配置要求", "是否影响机器报价"]
+        "贺工，上次提的配件具体是什么？是否影响配置和报价？",
+      missing: ["配件名称／配置", "是否影响报价"]
     },
     R10: {
-      outputLabel: "照片跳视频需求的回复草稿",
+      outputLabel: "照片跳视频",
       summary: "已准备先接需求、不先承诺能力的回复草稿；需内部确认后再发。",
       draft:
-        "袁工，你提到的「点照片跳到视频对应秒数」我记下了。这个能力我这边还要和内部确认一下，确认后再回复你，暂时不把它写成我们已经答应的功能。",
-      missing: ["确认产品是否支持该能力", "确认如不支持时的替代方案", "内部确认后再发送"]
+        "袁工，照片跳视频秒数的需求我记下了。我先内部确认能力，再回复你，暂不作为承诺。",
+      missing: ["是否支持", "替代方案", "内部确认"]
     },
     R11: {
-      outputLabel: "S2 像素／画质说明",
+      outputLabel: "画质说明",
       summary: "已准备向袁工解释像素、画质的说明框架，具体参数待补。",
       draft:
-        "袁工，关于照片清晰度，我把 S2 的像素、相机配置和画质边界整理一下，方便你判断现场拍回来的照片能不能满足要求。我先确认准确参数，再发你说明。",
-      missing: ["S2 的分辨率／相机配置", "可用样片", "如客户问视频清晰度，需补充对应参数"]
+        "袁工，我把 S2 的像素、相机配置和画质边界整理后发你；先确认准确参数。",
+      missing: ["S2 分辨率／配置", "样片", "视频清晰度参数"]
     }
   };
 
@@ -415,9 +407,9 @@
             <span class="project-card-icon">${icon("layers")}</span>
             <span class="project-card-copy">
               <span class="project-card-name">${escapeHtml(project.name)}</span>
-              <span class="project-card-meta">${escapeHtml(project.stage)} · ${escapeHtml(project.stageHint)}</span>
+              <span class="project-card-meta">${escapeHtml(project.stage)}</span>
             </span>
-            <span class="project-card-count" aria-label="${pending} 项未闭环">${pending}</span>
+            <span class="project-card-count" aria-label="${pending} 项待处理">${pending}</span>
           </button>
         `;
       })
@@ -442,7 +434,7 @@
           aria-current="${isHome ? "page" : "false"}"
         >
           <span class="nav-icon">${icon("sparkles")}</span>
-          <span class="nav-label">提醒中心</span>
+          <span class="nav-label">提醒</span>
           <span class="nav-count">${totalPending}</span>
         </button>
         <button
@@ -452,18 +444,18 @@
           aria-current="${isIngest ? "page" : "false"}"
         >
           <span class="nav-icon">${icon("link")}</span>
-          <span class="nav-label">接入资料</span>
+          <span class="nav-label">接入</span>
         </button>
       </nav>
 
-      <section class="sidebar-section" aria-label="客户项目">
+      <section class="sidebar-section" aria-label="项目">
         <div class="sidebar-section-head">
-          <span>客户项目</span>
+          <span>项目</span>
           <span class="sidebar-section-count">${projects.length}</span>
         </div>
         <div class="project-list">${projectItems}</div>
         <button type="button" class="side-add" data-action="new-project">
-          ${icon("plus")}<span>新建项目</span>
+          ${icon("plus")}<span>新建</span>
         </button>
       </section>
 
@@ -475,7 +467,7 @@
             <span class="user-role">${escapeHtml(brand.user.role)}</span>
           </span>
         </div>
-        <div class="internal-note">${icon("lock")}<span>仅用于销售内部准备</span></div>
+        <div class="internal-note">${icon("lock")}<span>内部使用</span></div>
       </div>
     `;
   }
@@ -561,8 +553,7 @@
                 aria-label="${escapeHtml(filter.label)}，${filter.count} 项"
                 ${filter.id !== "all" ? `data-cat="${filter.id}"` : ""}
               >
-                <span class="filter-label filter-label--long">${escapeHtml(filter.label)}</span>
-                <span class="filter-label filter-label--short">${escapeHtml(shortLabels[filter.id] || filter.label)}</span>
+                <span class="filter-label">${escapeHtml(shortLabels[filter.id] || filter.label)}</span>
                 <span class="filter-count">${filter.count}</span>
               </button>
             `
@@ -572,29 +563,18 @@
     `;
   }
 
-  function renderEmptyState(message) {
+  function renderEmptyState() {
     return `
       <div class="empty-panel">
         <span class="empty-icon">${icon("sparkles")}</span>
-        <strong>这里暂时没有要处理的事项</strong>
-        <p>${escapeHtml(message)}</p>
+        <strong>暂无事项</strong>
       </div>
     `;
   }
 
   function renderGroups(items, { context = "home" } = {}) {
     if (!items.length) {
-      const filterLabel =
-        state.filter === "all"
-          ? null
-          : categoryById[state.filter]?.label || "该分类";
-      return renderEmptyState(
-        context === "project"
-          ? "这个项目的未闭环事项已处理完。"
-          : filterLabel
-            ? `「${filterLabel}」里暂无待处理。`
-            : "当前没有未闭环事项。"
-      );
+      return renderEmptyState();
     }
 
     return categories
@@ -619,16 +599,6 @@
             </div>
           </section>
         `;
-      })
-      .join("");
-  }
-
-  function renderSourceChips(reminder) {
-    return uniqueSourceIds(reminder)
-      .map((sourceId) => {
-        const source = sourceById[sourceId];
-        if (!source) return "";
-        return `<span class="source-chip">${icon(source.icon, "source-chip-icon")}<span>${escapeHtml(source.type)}</span></span>`;
       })
       .join("");
   }
@@ -668,7 +638,6 @@
                 : ""
             }
           </div>
-          <div class="source-chips">${renderSourceChips(reminder)}</div>
           ${
             context === "project"
               ? `<div class="next-line"><span class="next-label">下一步</span><span>${escapeHtml(reminder.next)}</span></div>`
@@ -682,9 +651,9 @@
             class="assist-button ${isAssistReviewed(reminder.id) ? "is-reviewed" : ""}"
             data-action="open-assist"
             data-reminder-id="${escapeHtml(reminder.id)}"
-            title="AI 帮办：${escapeHtml(reminder.title)}"
+            title="帮办：${escapeHtml(reminder.title)}"
           >
-            ${icon("sparkles")}<span>${isAssistReviewed(reminder.id) ? "已审核" : "AI帮办"}</span>
+            ${icon("sparkles")}<span>${isAssistReviewed(reminder.id) ? "已审核" : "帮办"}</span>
           </button>
           <button
             type="button"
@@ -790,7 +759,7 @@
       <div class="content">
         <header class="page-head">
           <div class="page-head-copy">
-            <h1 class="page-title">提醒中心</h1>
+            <h1 class="page-title">提醒</h1>
           </div>
         </header>
 
@@ -840,7 +809,7 @@
         ${
           source.status
             ? `<span class="source-card-status">${escapeHtml(source.status)}</span>`
-            : `<span class="source-card-count">${count}<small>处引用</small></span>`
+            : `<span class="source-card-count">${count}<small>引用</small></span>`
         }
       </button>
     `;
@@ -856,16 +825,11 @@
         data-project-id="${escapeHtml(project.id)}"
       >
         <span class="project-tile-top">
-          <span class="project-code">${escapeHtml(project.code)}</span>
-          <span class="project-tile-count">${pending}<small>未闭环</small></span>
+          <span class="project-tile-count">${pending}<small>待处理</small></span>
         </span>
         <span class="project-tile-name">${escapeHtml(project.name)}</span>
         <span class="project-tile-meta">${escapeHtml(project.owner)} · ${escapeHtml(project.stage)}</span>
         <span class="project-tile-next">${icon("clock")}<span>${escapeHtml(project.nextMilestone)}</span></span>
-        <span class="project-tile-foot">
-          <span>${project.sources.length} 份来源</span>
-          ${icon("arrow-right")}
-        </span>
       </button>
     `;
   }
@@ -875,7 +839,7 @@
       <div class="content content--projects">
         <header class="page-head">
           <div class="page-head-copy">
-            <h1 class="page-title">客户项目</h1>
+            <h1 class="page-title">项目</h1>
           </div>
         </header>
 
@@ -883,7 +847,7 @@
           ${projects.map(renderProjectTile).join("")}
           <button type="button" class="project-add-tile" data-action="new-project">
             <span class="project-add-icon">${icon("plus")}</span>
-            <strong>新建项目</strong>
+            <strong>新建</strong>
           </button>
         </div>
       </div>
@@ -894,7 +858,6 @@
     return `
       <article class="deliverable-card">
         <div class="deliverable-top">
-          <span class="deliverable-label">客户交付要求</span>
           <span class="deliverable-status">${escapeHtml(deliverable.status || "待确认")}</span>
         </div>
         <h3 class="deliverable-title">${escapeHtml(deliverable.title)}</h3>
@@ -904,6 +867,57 @@
             .map((item) => `<li>${icon("check")}<span>${escapeHtml(item)}</span></li>`)
             .join("")}
         </ul>
+      </article>
+    `;
+  }
+
+  function renderChainCard(chain) {
+    const rawStages = (chain.stages || []).map((stage) => {
+      const ids = (stage.reminderIds || []).filter((id) => reminderById[id]);
+      const doneCount = ids.filter((id) => completedIds.has(id)).length;
+      return {
+        title: stage.title,
+        ids,
+        done: ids.length > 0 && doneCount === ids.length,
+        doneCount,
+        total: ids.length
+      };
+    });
+    let currentAssigned = false;
+    const stages = rawStages.map((stage) => {
+      let status = "blocked";
+      if (stage.done) {
+        status = "done";
+      } else if (!currentAssigned) {
+        currentAssigned = true;
+        status = "current";
+      }
+      return { ...stage, status };
+    });
+    const doneStages = stages.filter((stage) => stage.done).length;
+    const statusLabel = { done: "已完成", current: "进行中", blocked: "等前一步" };
+
+    return `
+      <article class="chain-card ${doneStages === stages.length && stages.length ? "is-complete" : ""}">
+        <div class="chain-head">
+          <strong>${escapeHtml(chain.title)}</strong>
+          <span>${doneStages}/${stages.length}</span>
+        </div>
+        <ol class="chain-steps">
+          ${stages
+            .map(
+              (stage, index) => `
+                <li class="chain-step is-${stage.status}">
+                  <span class="chain-step-no">${index + 1}</span>
+                  <span class="chain-step-copy">
+                    <strong>${escapeHtml(stage.title)}</strong>
+                    <span>${statusLabel[stage.status]}</span>
+                  </span>
+                </li>
+              `
+            )
+            .join("")}
+        </ol>
       </article>
     `;
   }
@@ -921,7 +935,7 @@
         <span class="recent-source-icon">${icon(source.icon)}</span>
         <span class="recent-source-copy">
           <strong>${escapeHtml(source.name)}</strong>
-          <span>${escapeHtml(project?.name || "未关联项目")} · ${escapeHtml(source.type)}</span>
+          <span>${escapeHtml(project?.name || "—")} · ${escapeHtml(source.type)}</span>
         </span>
         <span class="recent-source-status">${escapeHtml(source.status || "已接入")}</span>
       </button>
@@ -938,10 +952,10 @@
       <div class="content content--ingest">
         <header class="page-head page-head--ingest">
           <div class="page-head-copy">
-            <h1 class="page-title">接入资料</h1>
+            <h1 class="page-title">接入</h1>
           </div>
           <button type="button" class="btn-primary btn-small" data-action="import-source">
-            ${icon("plus")}<span>导入资料</span>
+            ${icon("plus")}<span>导入</span>
           </button>
         </header>
 
@@ -949,7 +963,7 @@
           imported.length
             ? `<section class="ingest-section">
                 <div class="ingest-section-head">
-                  <h2>最近接入</h2>
+                  <h2>最近</h2>
                 </div>
                 <div class="recent-list">${imported.map(renderRecentImport).join("")}</div>
               </section>`
@@ -958,8 +972,8 @@
 
         <section class="ingest-section">
           <div class="ingest-section-head">
-            <h2>手动入口</h2>
-            <span class="ingest-status">当前可用</span>
+            <h2>手动</h2>
+            <span class="ingest-status">可用</span>
           </div>
           <div class="entry-grid">
             ${INGEST_CHANNELS.map(
@@ -985,7 +999,7 @@
         <section class="ingest-section">
           <div class="ingest-section-head">
             <h2>自动同步</h2>
-            <span class="ingest-status ingest-status--muted">待接入</span>
+            <span class="ingest-status ingest-status--muted">后续</span>
           </div>
           <div class="connector-list">
             ${AUTO_SYNC_CONNECTORS.map(
@@ -1016,6 +1030,7 @@
     const boundaryCards = projectBoundaries.map(renderBoundaryCard).join("");
     const deliverables = project.deliverables || [];
     const deliverableCards = deliverables.map(renderDeliverableCard).join("");
+    const chainCards = (project.chains || []).map(renderChainCard).join("");
     const projectSources = project.sources
       .map((sourceId) => sourceById[sourceId])
       .filter(Boolean)
@@ -1025,23 +1040,21 @@
     return `
       <div class="content content--project">
         <button type="button" class="back-link" data-action="go-home">
-          ${icon("arrow-left")}<span>提醒中心</span>
+          ${icon("arrow-left")}<span>提醒</span>
         </button>
 
         <header class="project-head">
           <div class="project-head-main">
             <h1 class="project-title">${escapeHtml(project.name)}</h1>
             <div class="project-tags">
-              <span class="project-code">${escapeHtml(project.code)}</span>
               <span class="project-tag">${escapeHtml(project.stage)}</span>
-              <span class="project-tag project-tag-muted">${escapeHtml(project.stageHint)}</span>
+              <span class="ai-tag">${icon(project.summaryBasis === "手动创建" ? "note" : "sparkles")} ${project.summaryBasis === "手动创建" ? "手动" : "AI"}</span>
             </div>
           </div>
         </header>
 
         <div class="project-summary-row">
-          <p class="project-lede">${escapeHtml(project.summary || "尚未补充项目摘要。")}</p>
-          <span class="ai-tag">${icon(project.summaryBasis === "手动创建" ? "note" : "sparkles")} ${escapeHtml(project.summaryBasis || "来源整理")}</span>
+          <p class="project-lede">${escapeHtml(project.summary || "暂无摘要")}</p>
         </div>
 
         <div class="project-meta-grid">
@@ -1056,12 +1069,11 @@
             <span class="meta-sub">${escapeHtml(project.agentContact)}</span>
           </div>
           <div class="meta-block">
-            <span class="meta-label">最近互动</span>
+            <span class="meta-label">最近</span>
             <strong class="meta-value">${escapeHtml(project.visitedAt || "—")}</strong>
-            <span class="meta-sub">${project.visitedAt && project.visitedAt !== "—" ? "现场拜访" : "手动创建"}</span>
           </div>
           <div class="meta-block">
-            <span class="meta-label">下一节点</span>
+            <span class="meta-label">下次</span>
             <strong class="meta-value">${escapeHtml(project.nextMilestone)}</strong>
             <span class="meta-sub">${escapeHtml(project.nextContact)}</span>
           </div>
@@ -1070,16 +1082,27 @@
         <button type="button" class="brief-banner" data-action="open-brief">
           <span class="brief-banner-icon">${icon("brief")}</span>
           <span class="brief-banner-copy">
-            <span class="brief-banner-title">下次联系准备单</span>
+            <span class="brief-banner-title">准备单</span>
           </span>
           <span class="brief-banner-arrow">${icon("arrow-right")}</span>
         </button>
+
+        ${
+          chainCards
+            ? `<section class="chain-panel">
+                <div class="section-head">
+                  <h2 class="section-title">工作链</h2>
+                </div>
+                <div class="chain-list">${chainCards}</div>
+              </section>`
+            : ""
+        }
 
         <div class="project-layout">
           <div class="project-main">
             <div class="section-head">
               <div>
-                <h2 class="section-title">未闭环事项</h2>
+                <h2 class="section-title">待处理</h2>
               </div>
               <div class="section-head-actions">
                 <button
@@ -1088,7 +1111,7 @@
                   data-action="new-reminder"
                   data-project-id="${escapeHtml(project.id)}"
                 >
-                  ${icon("plus")}<span>添加提醒</span>
+                  ${icon("plus")}<span>添加</span>
                 </button>
               </div>
             </div>
@@ -1102,7 +1125,7 @@
                 ? `<section class="aside-block">
                     <div class="section-head section-head--compact">
                       <div>
-                        <h2 class="section-title">交付要求</h2>
+                        <h2 class="section-title">交付</h2>
                       </div>
                     </div>
                     <div class="deliverable-list">${deliverableCards}</div>
@@ -1115,7 +1138,7 @@
                 ? `<section class="aside-block">
                     <div class="section-head section-head--compact">
                       <div>
-                        <h2 class="section-title">关键边界</h2>
+                        <h2 class="section-title">边界</h2>
                       </div>
                     </div>
                     <div class="boundary-list">${boundaryCards}</div>
@@ -1126,7 +1149,7 @@
             <section class="aside-block">
               <div class="section-head section-head--compact">
                 <div>
-                  <h2 class="section-title">来源材料</h2>
+                  <h2 class="section-title">来源</h2>
                 </div>
                 <button type="button" class="mini-action" data-action="go-ingest">
                   ${icon("plus")}<span>接入</span>
@@ -1135,7 +1158,7 @@
               ${
                 projectSources
                   ? `<div class="source-list">${projectSources}</div>`
-                  : `<p class="source-empty">还没有来源材料。可以到「接入资料」导入项目卡、转写或文档。</p>`
+                  : `<p class="source-empty">暂无来源</p>`
               }
             </section>
           </aside>
@@ -1156,9 +1179,9 @@
             : renderProject();
     document.title =
       state.view === "home"
-        ? "提醒中心 · 下一步"
+        ? "提醒 · 下一步"
         : state.view === "projects"
-          ? "客户项目 · 下一步"
+          ? "项目 · 下一步"
           : state.view === "ingest"
             ? "接入资料 · 下一步"
             : `${currentProject()?.name || "项目"} · 下一步`;
@@ -1188,7 +1211,7 @@
 
   function renderEvidenceItems(items, emptyMessage) {
     if (!items.length) {
-      return `<p class="drawer-empty">${escapeHtml(emptyMessage || "这份来源暂时没有可展示的摘录。")}</p>`;
+      return `<p class="drawer-empty">${escapeHtml(emptyMessage || "暂无")}</p>`;
     }
     return `
       <div class="evidence-list">
@@ -1244,7 +1267,7 @@
         </div>
         <footer class="drawer-foot">
           ${icon("link")}
-          <span>原文摘录，未改写；建议对照原始材料</span>
+          <span>原文摘录</span>
         </footer>
       </aside>
     `;
@@ -1309,7 +1332,7 @@
             `
           )
           .join("")}</ol>`
-      : `<p class="brief-empty">当前没有待处理的下一步。</p>`;
+      : `<p class="brief-empty">暂无</p>`;
 
     const boundaryHtml = boundaries
       .filter((boundary) => boundary.projectId === project.id)
@@ -1347,7 +1370,7 @@
         type="button"
         class="drawer-backdrop"
         data-action="close-drawer"
-        aria-label="关闭准备单"
+        aria-label="关闭"
       ></button>
       <aside
         class="drawer drawer--brief"
@@ -1357,11 +1380,10 @@
       >
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">内部使用 · ${escapeHtml(project.summaryBasis || "来源整理")}</div>
-            <h2 class="drawer-title" id="drawer-title">下次联系准备单</h2>
+            <div class="eyebrow">内部</div>
+            <h2 class="drawer-title" id="drawer-title">准备单</h2>
             <div class="brief-project-line">
               <span>${escapeHtml(project.name)}</span>
-              <span class="brief-project-code">${escapeHtml(project.code)}</span>
             </div>
           </div>
           <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
@@ -1371,7 +1393,7 @@
 
         <div class="drawer-body brief-body">
           <section class="brief-section">
-            <h3 class="brief-section-title">当前状态</h3>
+            <h3 class="brief-section-title">现状</h3>
             <p class="brief-summary">${escapeHtml(project.summary)}</p>
           </section>
 
@@ -1381,30 +1403,30 @@
           </section>
 
           <section class="brief-section" data-cat="promise">
-            <h3 class="brief-section-title">我已承诺</h3>
+            <h3 class="brief-section-title">我承诺</h3>
             ${renderBriefList(promise)}
           </section>
 
           <section class="brief-section" data-cat="internal">
-            <h3 class="brief-section-title">还需内部确认</h3>
+            <h3 class="brief-section-title">内部确认</h3>
             ${renderBriefList(internal)}
           </section>
 
           <section class="brief-section" data-cat="confirm">
-            <h3 class="brief-section-title">目前不能承诺 / 待确认</h3>
+            <h3 class="brief-section-title">待确认</h3>
             ${renderBriefList(confirm)}
             ${boundaryHtml ? `<ul class="brief-redlines">${boundaryHtml}</ul>` : ""}
           </section>
 
           <section class="brief-section">
-            <h3 class="brief-section-title">建议下一步</h3>
+            <h3 class="brief-section-title">下一步</h3>
             ${priorityHtml}
           </section>
 
           <div class="brief-sources">
             <div class="brief-sources-label">
               ${icon("sparkles")}
-              <span>依据 ${project.sources.length} 份来源整理</span>
+              <span>来源 ${project.sources.length} 份</span>
             </div>
             <div class="brief-source-links">${sourceButtons}</div>
           </div>
@@ -1412,7 +1434,7 @@
 
         <footer class="drawer-foot">
           ${icon("lock")}
-          <span>内部使用，不自动发送；请以原文核对</span>
+          <span>内部使用 · 以原文为准</span>
         </footer>
       </aside>
     `;
@@ -1449,10 +1471,10 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
 </head>
 <body>
 <div class="page">
-  <div class="screen-note">AI 帮办草稿：请把占位素材替换为已授权的其他场景样片，核对 7／8 号墩、侧别和日期；确认后再导出 PDF 发给客户。此提示不会打印。</div>
+  <div class="screen-note">草稿：替换占位素材，核对 7／8 号墩、侧别、日期后导出 PDF。</div>
   <div class="top">
     <div>
-      <div class="brand">沧汀水下科技 · 内部样例</div>
+      <div class="brand">沧汀 · 样例</div>
       <h1>望桐桥巡查影像目录</h1>
     </div>
     <div class="stamp">样例</div>
@@ -1462,7 +1484,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     <span><b>编制：</b>林可 · 销售</span>
     <span><b>版本：</b>一页样例草稿</span>
   </div>
-  <div class="lead">本页是按目录定位照片、按照片回跳视频的样例结构。当前使用占位素材，不代表望桐桥实拍；只做巡查影像目录，不含检测、评估或病害等级。</div>
+  <div class="lead">按目录找照片、回跳视频。占位素材，非望桐实拍；只做巡查，不含检测。</div>
   <table>
     <thead>
       <tr><th>序号</th><th>桥</th><th>墩</th><th>侧别</th><th>文件名</th><th>拍摄日期</th><th>视频时间码</th></tr>
@@ -1479,8 +1501,8 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     <div class="photo">示例影像位 03<br />sample-8-up-01.jpg</div>
   </div>
   <div class="footer">
-    <span>样例说明：本页只展示目录组织方式，需替换为真实授权样片后使用。</span>
-    <span>沧汀水下科技 · 内部准备</span>
+    <span>仅展示目录结构，需替换真实授权样片。</span>
+    <span>沧汀 · 内部</span>
   </div>
 </div>
 </body>
@@ -1499,7 +1521,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     anchor.click();
     anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast("样例模板已下载");
+    showToast("已下载");
   }
 
   function renderAssistDrawer(drawer) {
@@ -1515,13 +1537,13 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     const sourceCount = uniqueSourceIds(reminder).length;
 
     return `
-      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭 AI 帮办"></button>
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭"></button>
       <aside class="drawer drawer--assist" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">内部 Agent（模拟） · ${reviewed ? "已审核" : "待你审核"}</div>
-            <h2 class="drawer-title" id="drawer-title">${escapeHtml(assist.outputLabel || "下一步草稿")}</h2>
-            <div class="drawer-subtitle">${escapeHtml(project?.name || "")} · ${escapeHtml(category?.label || "")}</div>
+            <div class="eyebrow">Agent · ${reviewed ? "已审核" : "待审核"}</div>
+            <h2 class="drawer-title" id="drawer-title">${escapeHtml(assist.outputLabel || "草稿")}</h2>
+            <div class="drawer-subtitle">${escapeHtml(project?.name || "")}</div>
           </div>
           <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
             ${icon("close")}
@@ -1530,43 +1552,33 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
 
         <div class="drawer-body assist-body">
           <div class="assist-task">
-            <span class="assist-task-label">对应事项</span>
+            <span class="assist-task-label">任务</span>
             <p>${escapeHtml(reminder.title)}</p>
           </div>
 
-          <div class="agent-strip" aria-label="内部 Agent 模拟执行记录">
+          <div class="agent-strip" aria-label="Agent 模拟执行">
             <div class="agent-strip-head">
               <span class="agent-dot" aria-hidden="true"></span>
-              <strong>内部 Agent</strong>
-              <span>模拟执行</span>
+              <strong>Agent</strong>
+              <span>模拟</span>
             </div>
             <div class="agent-steps">
               <span class="agent-step is-done">${icon("check")}<span>读取任务</span></span>
               <span class="agent-step is-done">${icon("check")}<span>核对 ${sourceCount} 条来源</span></span>
-              <span class="agent-step is-done">${icon("check")}<span>生成${assist.sample ? "样例模板与说明" : "沟通草稿"}</span></span>
-              <span class="agent-step ${reviewed ? "is-done" : "is-current"}">${icon(reviewed ? "check" : "clock")}<span>${reviewed ? "销售已审核" : "等待销售审核"}</span></span>
+              <span class="agent-step is-done">${icon("check")}<span>生成${assist.sample ? "模板" : "草稿"}</span></span>
+              <span class="agent-step ${reviewed ? "is-done" : "is-current"}">${icon(reviewed ? "check" : "clock")}<span>${reviewed ? "已审核" : "待审核"}</span></span>
             </div>
           </div>
 
-          ${assist.summary ? `<p class="assist-summary">${icon("sparkles")}<span>${escapeHtml(assist.summary)}</span></p>` : ""}
-
           <label class="field">
-            <span class="field-label">${
-              assist.sample
-                ? reviewed
-                  ? "给贺旭的说明"
-                  : "给贺旭的说明（可修改）"
-                : reviewed
-                  ? "草稿"
-                  : "草稿（可直接修改）"
-            }</span>
+            <span class="field-label">${assist.sample ? "说明" : "草稿"}</span>
             <textarea class="text-area assist-text" data-assist-text data-reminder-id="${escapeHtml(reminder.id)}" ${reviewed ? "readonly" : ""}>${escapeHtml(text)}</textarea>
           </label>
 
           ${
             missing.length
               ? `<section class="assist-missing">
-                  <h3>还需要你确认</h3>
+                  <h3>待确认</h3>
                   <ul>${missing.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
                 </section>`
               : ""
@@ -1575,45 +1587,42 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
           <section class="assist-review-box ${reviewed ? "is-reviewed" : ""}">
             ${
               reviewed
-                ? `<div class="assist-reviewed">${icon("check-circle")}<span>已由林可审核采用</span></div>
-                   <p>下一步：在微信／邮件中发送或提交；完成后可点下方「我已执行，标记完成」，或回到提醒中心处理。</p>`
+                ? `<div class="assist-reviewed">${icon("check-circle")}<span>已审核</span></div>
+                   <p>发送后点「完成」。</p>`
                 : `<label class="assist-check">
                      <input type="checkbox" data-assist-review />
-                     <span>我已核对收件人、事实、金额／时间和附件／文件</span>
-                   </label>
-                   <p>内部 Agent 只准备草稿，不会自动发送。</p>`
+                     <span>我已核对收件人、内容和附件</span>
+                   </label>`
             }
           </section>
         </div>
 
         <footer class="assist-actions">
-          <button type="button" class="btn-ghost" data-action="copy-assist">${icon("link")}<span>复制草稿</span></button>
+          <button type="button" class="btn-ghost" data-action="copy-assist">${icon("link")}<span>复制</span></button>
           ${
             assist.sample
-              ? `<button type="button" class="btn-ghost" data-action="download-sample">${icon("file-text")}<span>下载样例模板</span></button>`
+              ? `<button type="button" class="btn-ghost" data-action="download-sample">${icon("file-text")}<span>下载模板</span></button>`
               : ""
           }
           ${
             reviewed
-              ? `<button type="button" class="btn-ghost" data-action="reopen-assist">${icon("rotate-ccw")}<span>修改后重审</span></button>
-                 <button type="button" class="btn-primary" data-action="complete-assist">${icon("check")}<span>我已执行，标记完成</span></button>`
-              : `<button type="button" class="btn-primary" data-action="approve-assist">${icon("check")}<span>确认采用</span></button>`
+              ? `<button type="button" class="btn-ghost" data-action="reopen-assist">${icon("rotate-ccw")}<span>重审</span></button>
+                 <button type="button" class="btn-primary" data-action="complete-assist">${icon("check")}<span>完成</span></button>`
+              : `<button type="button" class="btn-primary" data-action="approve-assist">${icon("check")}<span>确认</span></button>`
           }
         </footer>
-        <div class="assist-footnote">${icon("lock")}<span>内部 Agent 只准备草稿；发送与提交由你审核后完成。</span></div>
+        <div class="assist-footnote">${icon("lock")}<span>审核后再发送</span></div>
       </aside>
     `;
   }
 
   function renderProjectForm() {
     return `
-      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭新建项目"></button>
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭"></button>
       <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">接入新项目</div>
-            <h2 class="drawer-title" id="drawer-title">新建客户项目</h2>
-            <div class="drawer-subtitle">先用同一套项目结构接进来；后续再把 AI 自动提取接到这条流程。</div>
+            <h2 class="drawer-title" id="drawer-title">新建项目</h2>
           </div>
           <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
             ${icon("close")}
@@ -1622,52 +1631,51 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         <form class="drawer-form" data-form="new-project" autocomplete="off">
           <div class="drawer-body form-body">
             <label class="field">
-              <span class="field-label">项目名称 <em>必填</em></span>
-              <input class="text-input" name="name" required placeholder="例如：北洄河跨河桥梁水下巡查" />
+              <span class="field-label">项目名</span>
+              <input class="text-input" name="name" required placeholder="如 北洄河桥巡查" />
             </label>
             <div class="field-row">
               <label class="field">
-                <span class="field-label">业主 / 客户</span>
-                <input class="text-input" name="owner" placeholder="客户或业主单位" />
+                <span class="field-label">客户</span>
+                <input class="text-input" name="owner" placeholder="单位" />
               </label>
               <label class="field">
                 <span class="field-label">客户联系人</span>
-                <input class="text-input" name="ownerContact" placeholder="姓名或角色" />
+                <input class="text-input" name="ownerContact" placeholder="姓名" />
               </label>
             </div>
             <div class="field-row">
               <label class="field">
-                <span class="field-label">代理单位</span>
-                <input class="text-input" name="agent" placeholder="可选" />
+                <span class="field-label">代理</span>
+                <input class="text-input" name="agent" placeholder="选填" />
               </label>
               <label class="field">
                 <span class="field-label">代理联系人</span>
-                <input class="text-input" name="agentContact" placeholder="可选" />
+                <input class="text-input" name="agentContact" placeholder="选填" />
               </label>
             </div>
             <div class="field-row">
               <label class="field">
-                <span class="field-label">当前阶段</span>
-                <input class="text-input" name="stage" placeholder="例如：需求沟通" />
+                <span class="field-label">阶段</span>
+                <input class="text-input" name="stage" placeholder="如 需求沟通" />
               </label>
               <label class="field">
-                <span class="field-label">下一节点</span>
-                <input class="text-input" name="nextMilestone" placeholder="例如：周五前发资料清单" />
+                <span class="field-label">下一步</span>
+                <input class="text-input" name="nextMilestone" placeholder="如 周五前发清单" />
               </label>
             </div>
             <label class="field">
-              <span class="field-label">下一次联系</span>
-              <input class="text-input" name="nextContact" placeholder="例如：贺旭 → 袁工" />
+              <span class="field-label">下次联系</span>
+              <input class="text-input" name="nextContact" placeholder="如 贺旭 → 袁工" />
             </label>
             <label class="field">
-              <span class="field-label">项目摘要</span>
-              <textarea class="text-area" name="summary" rows="3" placeholder="用 1～2 句话说明项目背景与当前重点"></textarea>
+              <span class="field-label">摘要</span>
+              <textarea class="text-area" name="summary" rows="3" placeholder="一两句话"></textarea>
             </label>
-            <p class="form-note">${icon("sparkles")} 新项目会进入同一个提醒中心；添加提醒时会一并记录来源。</p>
           </div>
           <footer class="form-actions">
             <button type="button" class="btn-ghost" data-action="close-drawer">取消</button>
-            <button type="submit" class="btn-primary">创建项目</button>
+            <button type="submit" class="btn-primary">创建</button>
           </footer>
         </form>
       </aside>
@@ -1690,13 +1698,12 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       .join("");
 
     return `
-      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭添加提醒"></button>
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭"></button>
       <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">手动补充</div>
-            <h2 class="drawer-title" id="drawer-title">添加一条提醒</h2>
-            <div class="drawer-subtitle">${escapeHtml(project?.name || "当前项目")} · 手动记录会进入同一套提醒和来源</div>
+            <h2 class="drawer-title" id="drawer-title">添加提醒</h2>
+            <div class="drawer-subtitle">${escapeHtml(project?.name || "当前项目")}</div>
           </div>
           <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
             ${icon("close")}
@@ -1706,47 +1713,46 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
           <div class="drawer-body form-body">
             <div class="field-row">
               <label class="field">
-                <span class="field-label">提醒类型 <em>必填</em></span>
+                <span class="field-label">类型</span>
                 <select class="text-input" name="category" required>${options}</select>
               </label>
               <label class="field">
-                <span class="field-label">等待对象</span>
-                <input class="text-input" name="wait" placeholder="例如：贺旭" />
+                <span class="field-label">等谁</span>
+                <input class="text-input" name="wait" placeholder="如 贺旭" />
               </label>
             </div>
             <label class="field">
-              <span class="field-label">提醒内容 <em>必填</em></span>
-              <input class="text-input" name="title" required placeholder="要提醒自己处理什么？" />
+              <span class="field-label">事项</span>
+              <input class="text-input" name="title" required placeholder="做什么" />
             </label>
             <div class="field-row">
               <label class="field">
-                <span class="field-label">时间表达</span>
-                <input class="text-input" name="time" placeholder="例如：周一 5 点前" />
+                <span class="field-label">时间</span>
+                <input class="text-input" name="time" placeholder="如 周一 5 点前" />
               </label>
               <label class="field">
                 <span class="field-label">下一步</span>
-                <input class="text-input" name="next" placeholder="具体动作" />
+                <input class="text-input" name="next" placeholder="动作" />
               </label>
             </div>
             <div class="field-row">
               <label class="field">
-                <span class="field-label">来源类型</span>
+                <span class="field-label">来源</span>
                 <select class="text-input" name="sourceType">${sourceOptions}</select>
               </label>
               <label class="field">
-                <span class="field-label">来源名称</span>
-                <input class="text-input" name="sourceName" placeholder="例如：现场补充" />
+                <span class="field-label">名称</span>
+                <input class="text-input" name="sourceName" placeholder="如 现场补充" />
               </label>
             </div>
             <label class="field">
-              <span class="field-label">来源原文 <em>必填</em></span>
-              <textarea class="text-area" name="sourceQuote" rows="4" required placeholder="粘贴原话、聊天内容或你手动记录的来源。"></textarea>
+              <span class="field-label">原文</span>
+              <textarea class="text-area" name="sourceQuote" rows="4" required placeholder="粘贴原话"></textarea>
             </label>
-            <p class="form-note">${icon("lock")} 这条来源会标记为「手动记录」，和 AI 预处理来源区分开。</p>
           </div>
           <footer class="form-actions">
             <button type="button" class="btn-ghost" data-action="close-drawer">取消</button>
-            <button type="submit" class="btn-primary">添加提醒</button>
+            <button type="submit" class="btn-primary">添加</button>
           </footer>
         </form>
       </aside>
@@ -1766,13 +1772,11 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     ).join("");
 
     return `
-      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭导入资料"></button>
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭"></button>
       <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">接入资料</div>
-            <h2 class="drawer-title" id="drawer-title">导入一份资料</h2>
-            <div class="drawer-subtitle">进入同一个项目资料库，等待 AI 提取为提醒。</div>
+            <h2 class="drawer-title" id="drawer-title">导入</h2>
           </div>
           <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
             ${icon("close")}
@@ -1782,31 +1786,31 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
           <div class="drawer-body form-body">
             <div class="field-row">
               <label class="field">
-                <span class="field-label">归属项目</span>
+                <span class="field-label">项目</span>
                 <select class="text-input" name="projectId">${projectOptions}</select>
               </label>
               <label class="field">
-                <span class="field-label">资料入口</span>
+                <span class="field-label">类型</span>
                 <select class="text-input" name="sourceType">${typeOptions}</select>
               </label>
             </div>
             <label class="field">
-              <span class="field-label">资料名称</span>
-              <input class="text-input" name="sourceName" placeholder="例如：1218 上午现场录音转写" />
+              <span class="field-label">名称</span>
+              <input class="text-input" name="sourceName" placeholder="如 1218 现场转写" />
             </label>
             <label class="field">
-              <span class="field-label">粘贴内容</span>
-              <textarea class="text-area" name="content" rows="6" placeholder="把项目卡、转写、随记或聊天记录粘贴到这里。"></textarea>
+              <span class="field-label">粘贴</span>
+              <textarea class="text-area" name="content" rows="6" placeholder="粘贴项目卡、转写、随记或聊天"></textarea>
             </label>
             <label class="field">
-              <span class="field-label">或选择文件</span>
+              <span class="field-label">文件</span>
               <input class="text-input file-input" type="file" name="file" accept=".txt,.md,.csv,.json,.html,.pdf,.doc,.docx,.xls,.xlsx" />
             </label>
-            <p class="form-note">${icon("link")} 可直接粘贴，或选择文件；文本文件会读取内容，PDF / Word / Excel 先登记，解析待接入。</p>
+            <p class="form-note">${icon("link")} 文本可用；PDF/Word/Excel 仅登记</p>
           </div>
           <footer class="form-actions">
             <button type="button" class="btn-ghost" data-action="close-drawer">取消</button>
-            <button type="submit" class="btn-primary">接入</button>
+            <button type="submit" class="btn-primary">导入</button>
           </footer>
         </form>
       </aside>
@@ -1840,10 +1844,10 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!reminder) return;
     state.drawer = {
       kind: "evidence",
-      kicker: "来源核对",
-      title: "这条提醒来自哪里",
+      kicker: "来源",
+      title: "原文",
       context: reminder.title,
-      meta: `等待 ${reminder.wait} · ${reminder.time}`,
+      meta: `等 ${reminder.wait} · ${reminder.time}`,
       items: evidenceForReminder(reminder)
     };
     renderDrawer();
@@ -1854,15 +1858,13 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!source) return;
     state.drawer = {
       kind: "evidence",
-      kicker: "来源材料",
+      kicker: "来源",
       title: source.type,
       context: source.name,
       meta: source.meta,
       items: evidenceForSource(sourceId),
       emptyMessage:
-        source.status === "待解析"
-          ? "文件已登记，当前版本不解析此格式；接入文件解析服务后，这里会显示提取出的原文。"
-          : undefined
+        source.status === "待解析" ? "文件已登记，待解析。" : undefined
     };
     renderDrawer();
   }
@@ -1872,8 +1874,8 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!boundary) return;
     state.drawer = {
       kind: "evidence",
-      kicker: "关键边界",
-      title: "边界依据",
+      kicker: "边界",
+      title: "依据",
       context: boundary.title,
       meta: boundary.label,
       items: boundary.evidence
@@ -1900,17 +1902,17 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!area) return;
     const text = area.value;
     if (!text) {
-      showToast("草稿为空");
+      showToast("无内容");
       return;
     }
     try {
       await navigator.clipboard.writeText(text);
-      showToast("草稿已复制");
+      showToast("已复制");
     } catch (error) {
       area.focus();
       area.select();
       const ok = document.execCommand("copy");
-      showToast(ok ? "草稿已复制" : "复制失败，请手动选择文本");
+      showToast(ok ? "已复制" : "请手动复制");
     }
   }
 
@@ -1918,7 +1920,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!state.drawer || state.drawer.kind !== "assist") return;
     const checkbox = els.drawer.querySelector("[data-assist-review]");
     if (!checkbox?.checked) {
-      showToast("请先勾选审核确认");
+      showToast("请先勾选");
       return;
     }
     const area = els.drawer.querySelector("[data-assist-text]");
@@ -1931,7 +1933,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     saveAssistData();
     renderAll({ preserveScroll: true });
     renderDrawer();
-    showToast("已确认采用，请由你发送");
+    showToast("已确认");
   }
 
   function reopenAssist() {
@@ -1950,7 +1952,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     if (!state.drawer || state.drawer.kind !== "assist") return;
     const reminderId = state.drawer.reminderId;
     if (!isAssistReviewed(reminderId)) {
-      showToast("请先审核采用草稿");
+      showToast("请先审核");
       return;
     }
     completedIds.add(reminderId);
@@ -1958,7 +1960,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     state.drawer = null;
     renderDrawer();
     renderAll({ preserveScroll: true });
-    showToast("已标记完成");
+    showToast("已完成");
   }
 
   function closeDrawer() {
@@ -2017,9 +2019,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
       nextContact: trimValue(values.nextContact) || "待补充",
       nextMilestone: trimValue(values.nextMilestone) || "待补充",
       sources: [],
-      summary:
-        trimValue(values.summary) ||
-        "手动创建的项目，等待补充资料和提醒。",
+      summary: trimValue(values.summary) || "手动创建",
       summaryBasis: "手动创建",
       deliverables: []
     };
@@ -2065,7 +2065,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         try {
           content = await file.text();
         } catch (error) {
-          showToast("文件读取失败，请重试");
+          showToast("读取失败");
           return;
         }
       } else {
@@ -2074,14 +2074,14 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     }
 
     if (!content && !file) {
-      showToast("请粘贴内容或选择文件");
+      showToast("请粘贴或选文件");
       return;
     }
 
     const projectId =
       trimValue(values.projectId) || state.projectId || projects[0]?.id || null;
     if (!projectId || !projectById[projectId]) {
-      showToast("请选择归属项目");
+      showToast("请选项目");
       return;
     }
 
@@ -2089,11 +2089,11 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     const sourceMeta = SOURCE_TYPE_META[sourceType] || SOURCE_TYPE_META["项目卡"];
     const sourceName =
       trimValue(values.sourceName) || fileName || "未命名资料";
-    const status = pendingParse ? "待解析" : "待AI提取";
+    const status = pendingParse ? "待解析" : "待提取";
     const sourceId = `import-source-${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 6)}`;
-    const meta = `${file ? (pendingParse ? "文件登记" : "文件导入") : "粘贴导入"} · ${todayStamp()}`;
+    const meta = `${file ? "文件" : "粘贴"} · ${todayStamp()}`;
     const source = {
       id: sourceId,
       type: sourceType,
@@ -2118,7 +2118,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     state.drawer = null;
     renderDrawer();
     renderAll({ resetScroll: true });
-    showToast(pendingParse ? "文件已登记，待解析" : "资料已接入，待 AI 提取");
+    showToast(pendingParse ? "已登记，待解析" : "已导入，待提取");
   }
 
   function addReminderFromForm(form, projectId) {
@@ -2128,8 +2128,8 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     const sourceId = `manual-source-${Date.now().toString(36)}-${Math.random()
       .toString(36)
       .slice(2, 6)}`;
-    const sourceName = trimValue(values.sourceName) || "林可手动补充";
-    const meta = `手动添加 · ${todayStamp()}`;
+    const sourceName = trimValue(values.sourceName) || "手动补充";
+    const meta = `手动 · ${todayStamp()}`;
     const source = {
       id: sourceId,
       type: sourceType,

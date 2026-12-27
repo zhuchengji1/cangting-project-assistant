@@ -1,8 +1,8 @@
 window.APP_DATA = {
   brand: {
     name: "下一步",
-    product: "项目推进助手",
-    user: { name: "林可", initial: "林", role: "销售 · 内部使用" }
+    product: "项目助手",
+    user: { name: "林可", initial: "林", role: "销售" }
   },
 
   categories: [
@@ -50,23 +50,49 @@ window.APP_DATA = {
       agentContact: "贺旭、许嘉禾（许工）",
       visitedAt: "2026-12-18",
       nextContact: "贺旭 → 袁工",
-      nextMilestone: "周一 5 点前 · 一页样例",
+      nextMilestone: "周一 5 点前发样例",
       sources: ["card", "transcript", "note", "chats"],
       summary:
-        "望桐桥现场交流已结束，当前只谈望桐。一页样例是最近的明确交付承诺；机器价格要单独发给代理，7 号墩、8 号墩和文档版本仍有待确认。",
+        "望桐现场已沟通；一页样例待交，7／8 号墩、版本和单桥报价待确认。",
       summaryBasis: "AI 归纳",
       deliverables: [
         {
           id: "D1",
-          title: "望桐桥巡查一页样例",
-          status: "样例准备中",
-          note: "客户要的不是检测报告，而是一页能找到照片、能回跳到视频的索引样例。",
+          title: "一页样例",
+          status: "准备中",
+          note: "一页照片—视频索引，不是检测报告。",
           requirements: [
-            "一页目录，按桥编号、墩编号、哪一侧、原始文件名定位",
-            "照片能按目录回跳到视频对应分钟／秒",
-            "保留可取得的原文件，不使用会过期的链接",
-            "不包含病害等级、检测或评估结论",
-            "明确标注「样例」，不能让人误以为已经到现场实拍"
+            "桥、墩、侧别、文件名",
+            "照片按目录跳视频时间码",
+            "保留原文件，不用过期链接",
+            "不含病害等级、检测或评估",
+            "标「样例」，不冒充实拍"
+          ]
+        }
+      ],
+      chains: [
+        {
+          id: "chain-sample",
+          title: "一页样例",
+          stages: [
+            { title: "确认位置和版本", reminderIds: ["R5", "R6"] },
+            { title: "做样例并发贺旭", reminderIds: ["R1"] }
+          ]
+        },
+        {
+          id: "chain-machine-price",
+          title: "机器报价",
+          stages: [
+            { title: "等配件", reminderIds: ["R9"] },
+            { title: "报机器价", reminderIds: ["R2"] }
+          ]
+        },
+        {
+          id: "chain-single-price",
+          title: "单桥报价",
+          stages: [
+            { title: "确认南渡", reminderIds: ["R7"] },
+            { title: "问单桥价", reminderIds: ["R4"] }
           ]
         }
       ]
@@ -112,9 +138,9 @@ window.APP_DATA = {
     {
       id: "b1",
       projectId: "ct-26110",
-      title: "巡查 ≠ 检测",
-      label: "范围边界",
-      text: "这次只做巡查；检测或评估是另签的内容，也不能把病害等级、检测结论混进巡查材料里。",
+      title: "巡查≠检测",
+      label: "范围",
+      text: "只做巡查，不做检测、评估或病害等级。",
       evidence: [
         {
           sourceId: "transcript",
@@ -126,9 +152,9 @@ window.APP_DATA = {
     {
       id: "b2",
       projectId: "ct-26110",
-      title: "代理价不进业主版",
-      label: "对象边界",
-      text: "机器价格单独给贺旭，抬头开沅砺；不要放进给袁工的版本里。",
+      title: "代理价分开",
+      label: "对象",
+      text: "机器价只给贺旭，抬头沅砺。",
       evidence: [
         {
           sourceId: "chats",
@@ -140,9 +166,9 @@ window.APP_DATA = {
     {
       id: "b3",
       projectId: "ct-26110",
-      title: "样例必须标明",
-      label: "真实性",
-      text: "当前还没有到望桐桥实际拍摄；一页样例要用其他场景的现成素材，并明确写上「样例」。",
+      title: "标「样例」",
+      label: "样例",
+      text: "用其他场景素材，必须标「样例」。",
       evidence: [
         {
           sourceId: "transcript",
@@ -159,9 +185,9 @@ window.APP_DATA = {
     {
       id: "b4",
       projectId: "ct-26110",
-      title: "业主不买机器",
-      label: "采购边界",
-      text: "袁工说没有购买计划，按次付费；代理方可能另有购买意向。",
+      title: "业主不买",
+      label: "采购",
+      text: "袁工按次付费，不买机器。",
       evidence: [
         {
           sourceId: "transcript",
@@ -173,9 +199,9 @@ window.APP_DATA = {
     {
       id: "b5",
       projectId: "ct-26110",
-      title: "大表不外发，只给小表",
-      label: "数据边界",
-      text: "许工提供的小表可以用于影像索引；含地址、电话的大表不能外发。",
+      title: "只用小表",
+      label: "数据",
+      text: "大表有电话地址，不能外发。",
       evidence: [
         {
           sourceId: "transcript",
@@ -191,10 +217,10 @@ window.APP_DATA = {
       id: "R1",
       projectId: "ct-26110",
       category: "promise",
-      title: "周一 5 点前给贺旭一页望桐桥样例，由他转袁工；样例需标「样例」",
+      title: "发贺旭一页样例（标「样例」）",
       wait: "贺旭、袁工",
       time: "周一 5 点前",
-      next: "准备一页望桐桥样例，确认「样例」标识后发给贺旭",
+      next: "确认「样例」标识，发贺旭转袁工",
       evidence: [
         {
           sourceId: "transcript",
@@ -213,10 +239,10 @@ window.APP_DATA = {
       id: "R2",
       projectId: "ct-26110",
       category: "waiting",
-      title: "贺旭等机器价格；需单独发他，抬头开沅砺，不能放进袁工版本",
+      title: "给贺旭机器价格（单独发，抬头沅砺）",
       wait: "贺旭",
       time: "未给时间",
-      next: "内部确认标准包与配件配置后，单独给贺旭机器报价",
+      next: "确认配置和配件，单独报给贺旭",
       evidence: [
         {
           sourceId: "chats",
@@ -229,10 +255,10 @@ window.APP_DATA = {
       id: "R3",
       projectId: "ct-26110",
       category: "waiting",
-      title: "把「望桐 7 号墩表」最右列补回后，发贺旭一份 PDF",
+      title: "望桐 7 号墩表补最右列，发贺旭 PDF",
       wait: "贺旭",
       time: "未给时间",
-      next: "调整表格最右列后，重新发 PDF 给贺旭",
+      next: "补最右列，导出 PDF 发贺旭",
       evidence: [
         {
           sourceId: "chats",
@@ -245,10 +271,10 @@ window.APP_DATA = {
       id: "R4",
       projectId: "ct-26110",
       category: "internal",
-      title: "只跑望桐一座怎么算？项目卡 6.8 万是两座、差旅未算，需问闫姐",
-      wait: "闫姐（内部）",
+      title: "只跑望桐怎么报价？问闫姐",
+      wait: "闫姐",
       time: "未给时间",
-      next: "找闫姐确认只跑望桐的报价以及差旅",
+      next: "问闫姐单桥价和差旅",
       evidence: [
         {
           sourceId: "note",
@@ -266,10 +292,10 @@ window.APP_DATA = {
       id: "R5",
       projectId: "ct-26110",
       category: "confirm",
-      title: "7 号墩、8 号墩旧照片中分不清；需确认许工填的「7号」具体位置",
-      wait: "林可 / 现场信息",
+      title: "确认许工填的「7号」对应 7 还是 8 号墩",
+      wait: "林可 / 现场",
       time: "未给时间",
-      next: "取原始位置标注或现场信息，核对 7 号、8 号墩",
+      next: "对照原图，确认 7／8 号墩",
       evidence: [
         {
           sourceId: "note",
@@ -292,10 +318,10 @@ window.APP_DATA = {
       id: "R6",
       projectId: "ct-26110",
       category: "confirm",
-      title: "确认「最终确认版二」是当前有效版本；17 页是页码，不是 17 号墩",
+      title: "确认「最终确认版二」有效，17 是页码",
       wait: "贺旭 / 袁工",
       time: "未给时间",
-      next: "跟贺旭确认当前有效版本，避免用旧版",
+      next: "和贺旭确认当前版本",
       evidence: [
         {
           sourceId: "note",
@@ -313,10 +339,10 @@ window.APP_DATA = {
       id: "R7",
       projectId: "ct-26110",
       category: "confirm",
-      title: "南渡是否进本期范围？项目卡写望桐、南渡两座，现场只谈望桐",
+      title: "确认南渡是否进本期",
       wait: "袁工 / 贺旭",
       time: "未给时间",
-      next: "确认南渡是否纳入本期范围，以及是否需要单独报价",
+      next: "确认南渡是否纳入",
       evidence: [
         {
           sourceId: "card",
@@ -334,10 +360,10 @@ window.APP_DATA = {
       id: "R8",
       projectId: "ct-26110",
       category: "confirm",
-      title: "「公司名先别放」具体指哪家公司、哪些内容；发袁工版本前确认",
+      title: "确认「公司名先别放」指什么",
       wait: "贺旭",
       time: "未给时间",
-      next: "向贺旭确认对外版本中哪些公司名和内容需要隐去",
+      next: "确认去掉哪些公司名",
       evidence: [
         {
           sourceId: "chats",
@@ -350,10 +376,10 @@ window.APP_DATA = {
       id: "R9",
       projectId: "ct-26110",
       category: "confirm",
-      title: "贺旭同事提到的「配件」是什么；等他回复",
+      title: "等贺旭回复配件",
       wait: "贺旭",
       time: "未给时间",
-      next: "跟进贺旭的配件答复，确认是否需要补充进机器报价",
+      next: "等回复，再补机器报价",
       evidence: [
         {
           sourceId: "chats",
@@ -366,10 +392,10 @@ window.APP_DATA = {
       id: "R10",
       projectId: "ct-26110",
       category: "confirm",
-      title: "客户问能否点照片直接跳到视频对应秒数；这是诉求，不是已确认能力或承诺",
+      title: "确认照片能否跳到视频秒数",
       wait: "客户 / 内部",
       time: "未给时间",
-      next: "确认产品能力边界，再决定如何回复客户",
+      next: "确认能力后再回复",
       evidence: [
         {
           sourceId: "note",
@@ -387,10 +413,10 @@ window.APP_DATA = {
       id: "R11",
       projectId: "ct-26110",
       category: "waiting",
-      title: "向袁工说明 S2 的像素和画质；照片清晰度是客户的核心顾虑",
+      title: "向袁工说明 S2 像素与画质",
       wait: "袁工",
       time: "未给时间",
-      next: "准备 S2 分辨率／画质说明，必要时配合原图或样片给袁工讲清楚",
+      next: "准备 S2 分辨率和画质说明",
       evidence: [
         {
           sourceId: "transcript",
