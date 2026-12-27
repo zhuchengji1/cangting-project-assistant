@@ -34,7 +34,99 @@
 
   const TEXT_FILE_EXTENSIONS = ["txt", "md", "csv", "json", "html"];
 
+  const ASSIST_KEY = "next-step-assist-v1";
+
+  const ASSIST_DRAFTS = {
+    R1: {
+      outputLabel: "给贺旭的一页样例说明",
+      summary: "已准备一页样例模板和跟进说明；模板暂用占位素材。",
+      sample: true,
+      draft:
+        "贺工，先发你一版望桐桥巡查一页样例的草稿（已标「样例」，当前用占位素材，不代表望桐实拍）。目录按桥、墩、侧别、文件名和视频时间码组织；7 号/8 号墩和侧别还想请你再确认一下。确认后我替换成可用样片，周一 5 点前发你，麻烦转袁工。",
+      missing: [
+        "把模板中的占位素材替换为可用的其他场景样例图片／视频",
+        "确认 7 号／8 号墩、侧别和日期",
+        "如拿到许工小表，按最终字段调整"
+      ]
+    },
+    R2: {
+      outputLabel: "机器报价说明（单独给贺旭）",
+      summary: "已准备单独发给贺旭的报价说明，价格和配置保留待补位。",
+      draft:
+        "贺工，机器价格我单独发你，抬头开沅砺，不会放进给袁工的版本。标准包和配件配置我按确认后的口径列给你。\n\n机器价格：【待确认】\n标准包：【待确认】\n配件：【待贺旭回复】",
+      missing: ["机器价格", "标准包及配件配置", "确认抬头信息是否完整"]
+    },
+    R3: {
+      outputLabel: "7 号墩表补列后的发送说明",
+      summary: "已准备补列后的发送说明；源文件缺失，需你先处理并导出 PDF。",
+      draft:
+        "贺工，望桐 7 号墩表我补回最右列后重新导出一份 PDF 发你，请查收。如果还有其他列缺失，我再调整。",
+      missing: [
+        "找到望桐 7 号墩表原文件（导出包中没有该 xlsx）",
+        "补回最右列并重新导出 PDF",
+        "发送前核对 7 号／8 号墩与侧别"
+      ]
+    },
+    R4: {
+      outputLabel: "问闫姐的单桥报价说明",
+      summary: "已把两座、单座和差旅口径整理成一条询问。",
+      draft:
+        "闫姐，项目卡上 6.8 万是望桐、南渡两座的口头估算，差旅还没算。现在现场只谈望桐一座，想请你帮我确认：只跑望桐怎么算？差旅要不要单独计？口径确认后我再报给贺旭。",
+      missing: ["闫姐确认的单桥报价", "差旅是否计入", "确认后同步给贺旭"]
+    },
+    R5: {
+      outputLabel: "确认 7／8 号墩位置的消息",
+      summary: "已整理成向贺旭、袁工核对 7 号、8 号墩位置的说明。",
+      draft:
+        "贺工、袁工，关于旧照片里 7 号墩、8 号墩的位置，想再确认一下：许工小表里填的「7号」具体指哪一页、哪个墩？现场看到的 17 是页码，不是 17 号墩。确认后我再按这个口径做一页样例。",
+      missing: ["许工小表中的位置字段", "7／8 号墩与旧照片的对应关系"]
+    },
+    R6: {
+      outputLabel: "确认最终确认版二的消息",
+      summary: "已准备向贺旭确认当前有效版本和 17 页含义的消息。",
+      draft:
+        "贺工，想跟你确认「最终确认版二」是不是当前有效版本？文件是 17 页，17 是页码，不是 17 号墩。我按这份核对样例，避免用到旧版。",
+      missing: ["确认当前有效版本", "确认是否以最终确认版二为准"]
+    },
+    R7: {
+      outputLabel: "确认南渡范围的消息",
+      summary: "已准备向袁工确认望桐、南渡范围的消息。",
+      draft:
+        "袁工，项目卡上写的是望桐、南渡两座桥一起看，但现场只确认了望桐。想确认南渡是否进本期范围；如果这期只报望桐，我就按单桥准备，不把南渡写进本期。",
+      missing: ["南渡是否列入本期", "若列入，对应的报价口径"]
+    },
+    R8: {
+      outputLabel: "公司名取舍的确认消息",
+      summary: "已准备向贺旭确认「公司名先别放」具体范围的消息。",
+      draft:
+        "贺工，「公司名先别放」我想再确认一下具体指哪家公司、哪些内容。发给袁工的版本里我会按你的口径去掉，确认后再发。",
+      missing: ["具体公司名及其出现位置", "哪些材料版本需要去掉"]
+    },
+    R9: {
+      outputLabel: "配件确认消息",
+      summary: "已准备向贺旭追问配件名称的消息。",
+      draft:
+        "贺工，上次你提到干活的人还提了个配件，方便说下具体是什么、是否影响配置和报价吗？我确认后再补进去。",
+      missing: ["配件名称与配置要求", "是否影响机器报价"]
+    },
+    R10: {
+      outputLabel: "照片跳视频需求的回复草稿",
+      summary: "已准备先接需求、不先承诺能力的回复草稿；需内部确认后再发。",
+      draft:
+        "袁工，你提到的「点照片跳到视频对应秒数」我记下了。这个能力我这边还要和内部确认一下，确认后再回复你，暂时不把它写成我们已经答应的功能。",
+      missing: ["确认产品是否支持该能力", "确认如不支持时的替代方案", "内部确认后再发送"]
+    },
+    R11: {
+      outputLabel: "S2 像素／画质说明",
+      summary: "已准备向袁工解释像素、画质的说明框架，具体参数待补。",
+      draft:
+        "袁工，关于照片清晰度，我把 S2 的像素、相机配置和画质边界整理一下，方便你判断现场拍回来的照片能不能满足要求。我先确认准确参数，再发你说明。",
+      missing: ["S2 的分辨率／相机配置", "可用样片", "如客户问视频清晰度，需补充对应参数"]
+    }
+  };
+
   let customData = loadCustomData();
+  let assistData = loadAssistData();
   let projects = [];
   let sources = [];
   let reminders = [];
@@ -123,6 +215,41 @@
     } catch (error) {
       // 演示环境可能禁用本地存储；本次会话内仍可操作。
     }
+  }
+
+  function loadAssistData() {
+    try {
+      const value = JSON.parse(localStorage.getItem(ASSIST_KEY) || "{}");
+      return value && typeof value === "object" ? value : {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function saveAssistData() {
+    try {
+      localStorage.setItem(ASSIST_KEY, JSON.stringify(assistData));
+    } catch (error) {
+      // 演示环境可能禁用本地存储；本次会话内仍可操作。
+    }
+  }
+
+  function assistContentFor(reminder) {
+    if (ASSIST_DRAFTS[reminder.id]) return ASSIST_DRAFTS[reminder.id];
+    return {
+      outputLabel: "跟进草稿",
+      summary: "根据这条提醒准备了一条沟通草稿。",
+      draft: `${
+        reminder.wait && !reminder.wait.includes("内部")
+          ? `${reminder.wait}，你好。`
+          : "你好，"
+      }关于「${reminder.title}」，我这边想同步一下：${reminder.next}。如需要确认的地方，请告诉我。`,
+      missing: []
+    };
+  }
+
+  function isAssistReviewed(reminderId) {
+    return Boolean(assistData[reminderId]?.reviewed);
   }
 
   function rebuildData() {
@@ -550,6 +677,15 @@
         </div>
 
         <div class="reminder-aside">
+          <button
+            type="button"
+            class="assist-button ${isAssistReviewed(reminder.id) ? "is-reviewed" : ""}"
+            data-action="open-assist"
+            data-reminder-id="${escapeHtml(reminder.id)}"
+            title="AI 帮办：${escapeHtml(reminder.title)}"
+          >
+            ${icon("sparkles")}<span>${isAssistReviewed(reminder.id) ? "已审核" : "AI帮办"}</span>
+          </button>
           <button
             type="button"
             class="source-button"
@@ -1282,6 +1418,178 @@
     `;
   }
 
+  function buildSampleTemplateHtml() {
+    return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>望桐桥巡查影像目录（样例）</title>
+<style>
+@page { size: A4; margin: 10mm; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f0e7; color: #26382f; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+.page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; background: #fffdf8; box-shadow: 0 8px 30px rgba(30, 45, 36, 0.12); }
+.screen-note { margin-bottom: 10mm; padding: 9px 12px; border: 1px dashed #c7b38e; border-radius: 8px; background: #fbf3e2; color: #7c6239; font-size: 12px; line-height: 1.6; }
+.top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 14px; border-bottom: 2px solid #244c3d; }
+.brand { color: #9a7d4d; font-size: 11px; letter-spacing: 0.08em; }
+h1 { margin: 7px 0 0; font-size: 25px; line-height: 1.2; }
+.stamp { flex: none; padding: 5px 13px; border: 2px solid #b75f42; border-radius: 6px; color: #b75f42; font-size: 18px; font-weight: 700; transform: rotate(-4deg); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; color: #6c746b; font-size: 11px; line-height: 1.6; }
+.meta b { color: #34443a; }
+.lead { margin: 16px 0 12px; padding: 10px 12px; border-left: 3px solid #d1b17d; background: #faf3e4; color: #745b35; font-size: 11px; line-height: 1.65; }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 10.5px; }
+th, td { padding: 9px 8px; border: 1px solid #d8d0c0; text-align: left; vertical-align: top; }
+th { background: #f1eadc; color: #5b604f; font-size: 10px; white-space: nowrap; }
+td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
+.photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+.photo { display: flex; aspect-ratio: 4 / 3; align-items: flex-end; justify-content: center; padding: 8px; border: 1px dashed #c9beaa; border-radius: 8px; background: linear-gradient(145deg, #eee6d7, #f9f5ec); color: #9b8c73; font-size: 10px; text-align: center; }
+.footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 18px; padding-top: 10px; border-top: 1px dashed #d6cbbb; color: #8c8474; font-size: 10px; line-height: 1.55; }
+@media print { body { background: #fff; } .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; } .screen-note { display: none; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="screen-note">AI 帮办草稿：请把占位素材替换为已授权的其他场景样片，核对 7／8 号墩、侧别和日期；确认后再导出 PDF 发给客户。此提示不会打印。</div>
+  <div class="top">
+    <div>
+      <div class="brand">沧汀水下科技 · 内部样例</div>
+      <h1>望桐桥巡查影像目录</h1>
+    </div>
+    <div class="stamp">样例</div>
+  </div>
+  <div class="meta">
+    <span><b>项目：</b>北洄河跨河桥梁水下巡查</span>
+    <span><b>编制：</b>林可 · 销售</span>
+    <span><b>版本：</b>一页样例草稿</span>
+  </div>
+  <div class="lead">本页是按目录定位照片、按照片回跳视频的样例结构。当前使用占位素材，不代表望桐桥实拍；只做巡查影像目录，不含检测、评估或病害等级。</div>
+  <table>
+    <thead>
+      <tr><th>序号</th><th>桥</th><th>墩</th><th>侧别</th><th>文件名</th><th>拍摄日期</th><th>视频时间码</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>01</td><td>望桐桥</td><td>7 号（待确认）</td><td>上游（待确认）</td><td>sample-7-up-01.jpg</td><td>待确认</td><td class="time">00:03:21</td></tr>
+      <tr><td>02</td><td>望桐桥</td><td>7 号（待确认）</td><td>下游（待确认）</td><td>sample-7-down-02.jpg</td><td>待确认</td><td class="time">00:05:12</td></tr>
+      <tr><td>03</td><td>望桐桥</td><td>8 号（待确认）</td><td>上游（待确认）</td><td>sample-8-up-01.jpg</td><td>待确认</td><td class="time">00:07:08</td></tr>
+    </tbody>
+  </table>
+  <div class="photos">
+    <div class="photo">示例影像位 01<br />sample-7-up-01.jpg</div>
+    <div class="photo">示例影像位 02<br />sample-7-down-02.jpg</div>
+    <div class="photo">示例影像位 03<br />sample-8-up-01.jpg</div>
+  </div>
+  <div class="footer">
+    <span>样例说明：本页只展示目录组织方式，需替换为真实授权样片后使用。</span>
+    <span>沧汀水下科技 · 内部准备</span>
+  </div>
+</div>
+</body>
+</html>`;
+  }
+
+  function downloadSampleTemplate() {
+    const blob = new Blob([buildSampleTemplateHtml()], {
+      type: "text/html;charset=utf-8"
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "望桐桥巡查影像目录-样例-草稿.html";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("样例模板已下载");
+  }
+
+  function renderAssistDrawer(drawer) {
+    const reminder = reminderById[drawer.reminderId];
+    if (!reminder) return "";
+    const project = projectById[reminder.projectId] || currentProject();
+    const category = categoryById[reminder.category];
+    const assist = assistContentFor(reminder);
+    const saved = assistData[reminder.id] || {};
+    const text = typeof saved.text === "string" ? saved.text : assist.draft;
+    const reviewed = Boolean(saved.reviewed);
+    const missing = assist.missing || [];
+
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭 AI 帮办"></button>
+      <aside class="drawer drawer--assist" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">AI 帮办 · ${reviewed ? "已审核" : "待你审核"}</div>
+            <h2 class="drawer-title" id="drawer-title">${escapeHtml(assist.outputLabel || "下一步草稿")}</h2>
+            <div class="drawer-subtitle">${escapeHtml(project?.name || "")} · ${escapeHtml(category?.label || "")}</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+
+        <div class="drawer-body assist-body">
+          <div class="assist-task">
+            <span class="assist-task-label">对应事项</span>
+            <p>${escapeHtml(reminder.title)}</p>
+          </div>
+
+          ${assist.summary ? `<p class="assist-summary">${icon("sparkles")}<span>${escapeHtml(assist.summary)}</span></p>` : ""}
+
+          <label class="field">
+            <span class="field-label">${
+              assist.sample
+                ? reviewed
+                  ? "给贺旭的说明"
+                  : "给贺旭的说明（可修改）"
+                : reviewed
+                  ? "草稿"
+                  : "草稿（可直接修改）"
+            }</span>
+            <textarea class="text-area assist-text" data-assist-text data-reminder-id="${escapeHtml(reminder.id)}" ${reviewed ? "readonly" : ""}>${escapeHtml(text)}</textarea>
+          </label>
+
+          ${
+            missing.length
+              ? `<section class="assist-missing">
+                  <h3>还需要你确认</h3>
+                  <ul>${missing.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>
+                </section>`
+              : ""
+          }
+
+          <section class="assist-review-box ${reviewed ? "is-reviewed" : ""}">
+            ${
+              reviewed
+                ? `<div class="assist-reviewed">${icon("check-circle")}<span>已由林可审核采用</span></div>
+                   <p>下一步：在微信／邮件中发送或提交；完成后可点下方「我已执行，标记完成」，或回到提醒中心处理。</p>`
+                : `<label class="assist-check">
+                     <input type="checkbox" data-assist-review />
+                     <span>我已核对收件人、事实、金额／时间和附件／文件</span>
+                   </label>
+                   <p>AI 只准备草稿，不会自动发送。</p>`
+            }
+          </section>
+        </div>
+
+        <footer class="assist-actions">
+          <button type="button" class="btn-ghost" data-action="copy-assist">${icon("link")}<span>复制草稿</span></button>
+          ${
+            assist.sample
+              ? `<button type="button" class="btn-ghost" data-action="download-sample">${icon("file-text")}<span>下载样例模板</span></button>`
+              : ""
+          }
+          ${
+            reviewed
+              ? `<button type="button" class="btn-ghost" data-action="reopen-assist">${icon("rotate-ccw")}<span>修改后重审</span></button>
+                 <button type="button" class="btn-primary" data-action="complete-assist">${icon("check")}<span>我已执行，标记完成</span></button>`
+              : `<button type="button" class="btn-primary" data-action="approve-assist">${icon("check")}<span>确认采用</span></button>`
+          }
+        </footer>
+        <div class="assist-footnote">${icon("lock")}<span>AI 帮办只准备草稿；发送与提交由你审核后完成。</span></div>
+      </aside>
+    `;
+  }
+
   function renderProjectForm() {
     return `
       <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭新建项目"></button>
@@ -1491,6 +1799,7 @@
   }
 
   function renderDrawer() {
+    document.body.classList.toggle("drawer-open", Boolean(state.drawer));
     if (!state.drawer) {
       els.drawer.innerHTML = "";
       return;
@@ -1504,6 +1813,8 @@
       els.drawer.innerHTML = renderReminderForm(drawer);
     } else if (drawer.kind === "import-form") {
       els.drawer.innerHTML = renderImportForm(drawer);
+    } else if (drawer.kind === "assist") {
+      els.drawer.innerHTML = renderAssistDrawer(drawer);
     } else {
       els.drawer.innerHTML = renderEvidenceDrawer(drawer);
     }
@@ -1561,6 +1872,78 @@
     if (!state.projectId) return;
     state.drawer = { kind: "brief", projectId: state.projectId };
     renderDrawer();
+  }
+
+  function openAssist(reminderId) {
+    if (!reminderById[reminderId]) return;
+    state.drawer = { kind: "assist", reminderId };
+    renderDrawer();
+  }
+
+  async function copyAssistDraft() {
+    const area = els.drawer.querySelector("[data-assist-text]");
+    if (!area) return;
+    const text = area.value;
+    if (!text) {
+      showToast("草稿为空");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("草稿已复制");
+    } catch (error) {
+      area.focus();
+      area.select();
+      const ok = document.execCommand("copy");
+      showToast(ok ? "草稿已复制" : "复制失败，请手动选择文本");
+    }
+  }
+
+  function approveAssist() {
+    if (!state.drawer || state.drawer.kind !== "assist") return;
+    const checkbox = els.drawer.querySelector("[data-assist-review]");
+    if (!checkbox?.checked) {
+      showToast("请先勾选审核确认");
+      return;
+    }
+    const area = els.drawer.querySelector("[data-assist-text]");
+    const reminderId = state.drawer.reminderId;
+    assistData[reminderId] = {
+      ...(assistData[reminderId] || {}),
+      text: area ? area.value : "",
+      reviewed: true
+    };
+    saveAssistData();
+    renderAll({ preserveScroll: true });
+    renderDrawer();
+    showToast("已确认采用，请由你发送");
+  }
+
+  function reopenAssist() {
+    if (!state.drawer || state.drawer.kind !== "assist") return;
+    const reminderId = state.drawer.reminderId;
+    assistData[reminderId] = {
+      ...(assistData[reminderId] || {}),
+      reviewed: false
+    };
+    saveAssistData();
+    renderAll({ preserveScroll: true });
+    renderDrawer();
+  }
+
+  function completeFromAssist() {
+    if (!state.drawer || state.drawer.kind !== "assist") return;
+    const reminderId = state.drawer.reminderId;
+    if (!isAssistReviewed(reminderId)) {
+      showToast("请先审核采用草稿");
+      return;
+    }
+    completedIds.add(reminderId);
+    saveCompleted();
+    state.drawer = null;
+    renderDrawer();
+    renderAll({ preserveScroll: true });
+    showToast("已标记完成");
   }
 
   function closeDrawer() {
@@ -1868,6 +2251,24 @@
       case "open-brief":
         openBrief();
         break;
+      case "open-assist":
+        openAssist(target.dataset.reminderId);
+        break;
+      case "copy-assist":
+        copyAssistDraft();
+        break;
+      case "approve-assist":
+        approveAssist();
+        break;
+      case "reopen-assist":
+        reopenAssist();
+        break;
+      case "complete-assist":
+        completeFromAssist();
+        break;
+      case "download-sample":
+        downloadSampleTemplate();
+        break;
       case "close-drawer":
         closeDrawer();
         break;
@@ -1894,6 +2295,17 @@
       } else if (form.dataset.form === "import-source") {
         await addImportedSourceFromForm(form);
       }
+    });
+
+    document.addEventListener("input", (event) => {
+      const area = event.target.closest("textarea[data-assist-text]");
+      if (!area || !state.drawer || state.drawer.kind !== "assist") return;
+      const reminderId = state.drawer.reminderId;
+      assistData[reminderId] = {
+        ...(assistData[reminderId] || {}),
+        text: area.value
+      };
+      saveAssistData();
     });
 
     document.addEventListener("keydown", (event) => {

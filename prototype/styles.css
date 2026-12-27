@@ -949,7 +949,41 @@ button:focus-visible {
 .reminder-aside {
   display: flex;
   align-items: flex-start;
+  gap: 2px;
   padding-top: 1px;
+}
+
+.assist-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 31px;
+  padding: 4px 7px;
+  border: 1px solid #eadbbb;
+  border-radius: 8px;
+  background: #fff8e8;
+  color: #8f6d3a;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.assist-button:hover {
+  border-color: #d8c39a;
+  background: #fff2d7;
+  color: #6f5124;
+}
+
+.assist-button .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.assist-button.is-reviewed {
+  border-color: #cfe0d2;
+  background: #eaf3eb;
+  color: #35694f;
 }
 
 .source-button {
@@ -2625,6 +2659,199 @@ button:focus-visible {
 }
 
 /* ------------------------------------------------------------------ */
+/* AI assist drawer                                                   */
+/* ------------------------------------------------------------------ */
+
+.drawer--assist {
+  width: min(640px, 95vw);
+}
+
+.assist-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.assist-task {
+  padding: 12px 13px;
+  border: 1px solid #e2d8c6;
+  border-radius: 12px;
+  background: rgba(255, 252, 244, 0.75);
+}
+
+.assist-task-label {
+  color: #9a825a;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.assist-task p {
+  margin-top: 5px;
+  color: #34443a;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.assist-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #8b7b61;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.assist-summary .icon {
+  width: 13px;
+  height: 13px;
+  margin-top: 1px;
+  color: #ae8d56;
+}
+
+.assist-text {
+  min-height: 146px;
+  line-height: 1.75;
+}
+
+.assist-text[readonly] {
+  background: #f5f0e5;
+  color: #7b776c;
+}
+
+.assist-missing {
+  padding: 12px 13px;
+  border: 1px dashed #dfcfb2;
+  border-radius: 12px;
+  background: #fcf6e9;
+}
+
+.assist-missing h3 {
+  color: #876a3f;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.assist-missing ul {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.assist-missing li {
+  padding-left: 13px;
+  color: #766c5c;
+  font-size: 11px;
+  line-height: 1.55;
+  position: relative;
+}
+
+.assist-missing li::before {
+  position: absolute;
+  top: 0.55em;
+  left: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b99862;
+  content: "";
+}
+
+.assist-review-box {
+  padding: 12px 13px;
+  border: 1px solid #e2d8c6;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.6);
+}
+
+.assist-review-box.is-reviewed {
+  border-color: #cfe0d2;
+  background: #eef6ef;
+}
+
+.assist-review-box p {
+  margin-top: 7px;
+  color: #8f8a7d;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.assist-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #5e6359;
+  font-size: 11.5px;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.assist-check input {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 1px;
+  accent-color: var(--forest);
+}
+
+.assist-reviewed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #35664d;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.assist-reviewed .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.assist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 28px 10px;
+  border-top: 1px solid #e8e1d2;
+  background: #faf6ec;
+}
+
+.assist-actions .btn-primary,
+.assist-actions .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 11px;
+}
+
+.assist-actions .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.assist-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 0 28px 15px;
+  background: #faf6ec;
+  color: #918b7e;
+  font-size: 10px;
+}
+
+.assist-footnote .icon {
+  width: 12px;
+  height: 12px;
+}
+
+/* ------------------------------------------------------------------ */
 /* Forms and mobile app shell                                         */
 /* ------------------------------------------------------------------ */
 
@@ -3301,6 +3528,10 @@ button:focus-visible {
     bottom: calc(76px + env(safe-area-inset-bottom));
   }
 
+  .drawer-open .toast {
+    bottom: calc(168px + env(safe-area-inset-bottom));
+  }
+
   .group-icon {
     width: 32px;
     height: 32px;
@@ -3353,14 +3584,24 @@ button:focus-visible {
   }
 
   .reminder-aside {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
     padding-top: 0;
+  }
+
+  .assist-button {
+    min-height: 28px;
+    gap: 3px;
+    padding: 3px 3px;
+    font-size: 9px;
   }
 
   .source-button {
     min-width: 46px;
-    min-height: 38px;
+    min-height: 32px;
     justify-content: center;
-    padding: 6px 4px;
+    padding: 4px;
     color: #77776c;
     font-size: 0;
   }
@@ -3487,7 +3728,8 @@ button:focus-visible {
 
   .drawer--brief,
   .drawer--evidence,
-  .drawer--form {
+  .drawer--form,
+  .drawer--assist {
     width: 100vw;
   }
 
@@ -3509,6 +3751,25 @@ button:focus-visible {
 
   .form-actions {
     padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .assist-actions {
+    padding: 10px 18px 8px;
+  }
+
+  .assist-actions .btn-primary,
+  .assist-actions .btn-ghost {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 10.5px;
+  }
+
+  .assist-footnote {
+    padding: 0 18px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .assist-text {
+    min-height: 150px;
   }
 
   .drawer--form .drawer-form {
