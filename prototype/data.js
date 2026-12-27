@@ -5,6 +5,25 @@ window.APP_DATA = {
     user: { name: "林可", initial: "林", role: "销售" }
   },
 
+  products: [
+    {
+      id: "xiyan-s2",
+      name: "汐眼 S2",
+      category: "带缆水下观察机器人",
+      standardPackage: ["主机", "控制端", "照明", "可见光相机"],
+      capabilities: ["录像", "拍照", "回看"],
+      options: ["图像声呐", "特定相机", "定位附件", "定制工具"],
+      development:
+        "科研用户可申请开发资料；具体能开放哪些数据，以对应配置的接口清单为准。",
+      loanDemo:
+        "销售可以登记借测和现场演示需求；样机和人员由工程团队统一排期。",
+      customization: "定制接口或工具由研发评估。",
+      source: "汐眼 S2 内部产品说明",
+      sourceMeta: "沧汀内部 · 2026-12-27",
+      note: "选配不默认包含；具体参数以研发 / 工程确认及接口清单为准。"
+    }
+  ],
+
   categories: [
     {
       id: "promise",
@@ -218,8 +237,8 @@ window.APP_DATA = {
       visitedAt: "2026-12-19",
       nextContact: "顾工",
       nextMilestone: "下周约现场",
-      sources: ["src-nandi"],
-      summary: "水闸结构图和现场条件未确认，先约下周踏勘。",
+      sources: ["src-nandi", "src-xiyan-s2"],
+      summary: "水闸结构图和现场条件未确认；可同步登记 S2 借测 / 现场演示。",
       summaryBasis: "AI 归纳",
       deliverables: [],
       chains: [
@@ -229,6 +248,15 @@ window.APP_DATA = {
           stages: [
             { title: "确认图纸", reminderIds: ["R19"] },
             { title: "约现场", reminderIds: ["R18"] }
+          ]
+        },
+        {
+          id: "chain-demo",
+          title: "借测演示",
+          stages: [
+            { title: "登记需求", reminderIds: ["R20"] },
+            { title: "工程排期", reminderIds: ["R21"] },
+            { title: "现场演示", reminderIds: ["R22"] }
           ]
         }
       ]
@@ -299,6 +327,14 @@ window.APP_DATA = {
       meta: "2026-12-19 · 手机便签",
       hint: "初次接触记下的结构图和踏勘需求",
       icon: "note"
+    },
+    {
+      id: "src-xiyan-s2",
+      type: "产品说明",
+      name: "汐眼 S2 内部产品说明",
+      meta: "沧汀内部 · 2026-12-27",
+      hint: "标准包、选配、开发资料与借测演示口径",
+      icon: "file-text"
     }
   ],
 
@@ -407,6 +443,7 @@ window.APP_DATA = {
     {
       id: "R2",
       projectId: "ct-26110",
+      productId: "xiyan-s2",
       category: "waiting",
       title: "给贺旭机器价格（单独发，抬头沅砺）",
       wait: "贺旭",
@@ -544,6 +581,7 @@ window.APP_DATA = {
     {
       id: "R9",
       projectId: "ct-26110",
+      productId: "xiyan-s2",
       category: "confirm",
       title: "等贺旭回复配件",
       wait: "贺旭",
@@ -560,6 +598,7 @@ window.APP_DATA = {
     {
       id: "R10",
       projectId: "ct-26110",
+      productId: "xiyan-s2",
       category: "confirm",
       title: "确认照片能否跳到视频秒数",
       wait: "客户 / 内部",
@@ -581,6 +620,7 @@ window.APP_DATA = {
     {
       id: "R11",
       projectId: "ct-26110",
+      productId: "xiyan-s2",
       category: "waiting",
       title: "向袁工说明 S2 像素与画质",
       wait: "袁工",
@@ -596,6 +636,11 @@ window.APP_DATA = {
           sourceId: "transcript",
           meta: "转写 · 片段 1 · 01:40 · 袁工",
           quote: "你们看这张照片，黑不溜秋。"
+        },
+        {
+          sourceId: "src-xiyan-s2",
+          meta: "产品说明 · 2026-12-27",
+          quote: "标准包包括主机、控制端、照明和可见光相机，能录像、拍照、回看；图像声呐、特定相机、定位附件及定制工具按项目实际需求选配。"
         }
       ]
     },
@@ -727,6 +772,57 @@ window.APP_DATA = {
           sourceId: "src-nandi",
           meta: "便签 · 12 月 19 日",
           quote: "结构图有没有齐全，得问顾工。"
+        }
+      ]
+    },
+    {
+      id: "R20",
+      projectId: "ct-26128",
+      productId: "xiyan-s2",
+      category: "promise",
+      title: "登记汐眼 S2 借测 / 现场演示需求",
+      wait: "工程团队",
+      time: "未给时间",
+      next: "提交借测 / 演示需求，等工程排期",
+      evidence: [
+        {
+          sourceId: "src-xiyan-s2",
+          meta: "产品说明 · 2026-12-27",
+          quote: "销售可以登记借测和现场演示需求；样机和人员由工程团队统一排期。"
+        }
+      ]
+    },
+    {
+      id: "R21",
+      projectId: "ct-26128",
+      productId: "xiyan-s2",
+      category: "internal",
+      title: "工程确认样机和人员排期",
+      wait: "工程团队",
+      time: "未给时间",
+      next: "确认样机、人员和日期",
+      evidence: [
+        {
+          sourceId: "src-xiyan-s2",
+          meta: "产品说明 · 2026-12-27",
+          quote: "样机和人员由工程团队统一排期，定制接口或工具由研发评估。"
+        }
+      ]
+    },
+    {
+      id: "R22",
+      projectId: "ct-26128",
+      productId: "xiyan-s2",
+      category: "waiting",
+      title: "完成汐眼 S2 现场演示",
+      wait: "顾工",
+      time: "未给时间",
+      next: "排期后现场演示，记录结果",
+      evidence: [
+        {
+          sourceId: "src-xiyan-s2",
+          meta: "产品说明 · 2026-12-27",
+          quote: "销售可以登记借测和现场演示需求；具体时间由工程团队统一排期。"
         }
       ]
     }

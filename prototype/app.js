@@ -4,6 +4,7 @@
   const DATA = window.APP_DATA;
   const { brand, categories, boundaries, briefPriority } = DATA;
   const fileJobs = DATA.fileJobs || {};
+  const productCards = DATA.products || [];
 
   const STORAGE_KEY = "next-step-completed-v1";
   const CUSTOM_KEY = "next-step-custom-v1";
@@ -15,6 +16,7 @@
     "销售随记": { icon: "note", hint: "手动补充的销售随记" },
     "微信聊天": { icon: "chat", hint: "手动补充的聊天消息" },
     "文档": { icon: "file-text", hint: "导入的文档或表格" },
+    "产品说明": { icon: "file-text", hint: "内部产品资料" },
     "手动记录": { icon: "note", hint: "林可手动补充的来源" }
   };
 
@@ -49,10 +51,10 @@
     },
     R2: {
       outputLabel: "机器报价",
-      summary: "已准备单独发给贺旭的报价说明，价格和配置保留待补位。",
+      summary: "已准备标准包与选配分开的报价说明；价格待补，不能默认包含声呐等选配。",
       draft:
-        "贺工，机器价格单独发你，抬头沅砺，不进袁工版。\n机器价：【待确认】\n配置：【待确认】\n配件：【待确认】",
-      missing: ["机器价", "标准包／配件", "抬头信息"]
+        "贺工，机器价格单独发你，抬头沅砺，不进袁工版。\n标准包：主机、控制端、照明、可见光相机\n标准能力：录像、拍照、回看\n选配：图像声呐、特定相机、定位附件、定制工具（按项目，不默认包含）\n机器价：【待确认】\n标准包 / 选配价格：【待确认】",
+      missing: ["机器价", "标准包与选配价格", "抬头信息"]
     },
     R3: {
       outputLabel: "7 号表补列",
@@ -98,24 +100,24 @@
     },
     R9: {
       outputLabel: "确认配件",
-      summary: "已准备向贺旭追问配件名称的消息。",
+      summary: "配件名称待确认；先问清是标准包内还是按项目选配。",
       draft:
-        "贺工，上次提的配件具体是什么？是否影响配置和报价？",
-      missing: ["配件名称／配置", "是否影响报价"]
+        "贺工，上次提的配件具体是什么？是标准包内的，还是图像声呐、特定相机、定位附件这类选配？会影响配置和报价。",
+      missing: ["配件名称", "标准包 / 选配归属", "是否影响报价"]
     },
     R10: {
       outputLabel: "照片跳视频",
-      summary: "已准备先接需求、不先承诺能力的回复草稿；需内部确认后再发。",
+      summary: "产品说明只明确录像、拍照、回看；照片跳视频秒数需按接口清单和研发确认。",
       draft:
-        "袁工，照片跳视频秒数的需求我记下了。我先内部确认能力，再回复你，暂不作为承诺。",
-      missing: ["是否支持", "替代方案", "内部确认"]
+        "袁工，照片跳视频秒数的需求我记下了。标准说明里是录像、拍照、回看；这个功能我先按接口清单找研发确认，再回复，暂不作承诺。",
+      missing: ["是否支持照片跳视频", "接口清单配置", "研发确认"]
     },
     R11: {
       outputLabel: "画质说明",
-      summary: "已准备向袁工解释像素、画质的说明框架，具体参数待补。",
+      summary: "已按标准包与选配整理画质说明；像素和画质参数仍需按实际配置确认。",
       draft:
-        "袁工，我把 S2 的像素、相机配置和画质边界整理后发你；先确认准确参数。",
-      missing: ["S2 分辨率／配置", "样片", "视频清晰度参数"]
+        "袁工，汐眼 S2 标准包是主机、控制端、照明和可见光相机，支持录像、拍照、回看；图像声呐、特定相机和定位附件按项目选配。像素和画质参数我按实际配置再和研发确认后发你。",
+      missing: ["实际相机配置", "分辨率 / 画质参数", "样片或演示"]
     }
   };
 
@@ -477,6 +479,14 @@
           ${navItem("go-ingest", "link", "接入", isIngest)}
         </nav>
         <span class="desktop-topbar-spacer"></span>
+        <button
+          type="button"
+          class="desktop-product-link"
+          data-action="open-product"
+          title="汐眼 S2 产品资料"
+        >
+          ${icon("file-text")}<span>产品</span>
+        </button>
         <span class="desktop-user">
           <span class="avatar">${escapeHtml(brand.user.initial)}</span>
           <span>${escapeHtml(brand.user.name)}</span>
@@ -593,6 +603,14 @@
       <span class="mobile-brand">
         <span class="brand-name">${escapeHtml(brand.name)}</span>
       </span>
+      <button
+        type="button"
+        class="mobile-product-button"
+        data-action="open-product"
+        aria-label="汐眼 S2 产品资料"
+      >
+        ${icon("file-text")}
+      </button>
       <span class="avatar avatar--mobile">${escapeHtml(brand.user.initial)}</span>
     `;
 
@@ -2705,16 +2723,18 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
 
   function renderReminderForm(drawer) {
     const project = projectById[drawer.projectId] || currentProject();
+    const preset = drawer.preset || {};
+    const value = (name) => escapeHtml(preset[name] || "");
     const options = categories
       .map(
         (category) =>
-          `<option value="${escapeHtml(category.id)}">${escapeHtml(category.label)}</option>`
+          `<option value="${escapeHtml(category.id)}" ${category.id === preset.category ? "selected" : ""}>${escapeHtml(category.label)}</option>`
       )
       .join("");
     const sourceOptions = Object.keys(SOURCE_TYPE_META)
       .map(
         (type) =>
-          `<option value="${escapeHtml(type)}" ${type === "手动记录" ? "selected" : ""}>${escapeHtml(type)}</option>`
+          `<option value="${escapeHtml(type)}" ${type === (preset.sourceType || "手动记录") ? "selected" : ""}>${escapeHtml(type)}</option>`
       )
       .join("");
 
@@ -2739,21 +2759,21 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
               </label>
               <label class="field">
                 <span class="field-label">等谁</span>
-                <input class="text-input" name="wait" placeholder="如 贺旭" />
+                <input class="text-input" name="wait" value="${value("wait")}" placeholder="如 贺旭" />
               </label>
             </div>
             <label class="field">
               <span class="field-label">事项</span>
-              <input class="text-input" name="title" required placeholder="做什么" />
+              <input class="text-input" name="title" value="${value("title")}" required placeholder="做什么" />
             </label>
             <div class="field-row">
               <label class="field">
                 <span class="field-label">时间</span>
-                <input class="text-input" name="time" placeholder="如 周一 5 点前" />
+                <input class="text-input" name="time" value="${value("time")}" placeholder="如 周一 5 点前" />
               </label>
               <label class="field">
                 <span class="field-label">下一步</span>
-                <input class="text-input" name="next" placeholder="动作" />
+                <input class="text-input" name="next" value="${value("next")}" placeholder="动作" />
               </label>
             </div>
             <div class="field-row">
@@ -2763,12 +2783,12 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
               </label>
               <label class="field">
                 <span class="field-label">名称</span>
-                <input class="text-input" name="sourceName" placeholder="如 现场补充" />
+                <input class="text-input" name="sourceName" value="${value("sourceName")}" placeholder="如 现场补充" />
               </label>
             </div>
             <label class="field">
               <span class="field-label">原文</span>
-              <textarea class="text-area" name="sourceQuote" rows="4" required placeholder="粘贴原话"></textarea>
+              <textarea class="text-area" name="sourceQuote" rows="4" required placeholder="粘贴原话">${escapeHtml(preset.sourceQuote || "")}</textarea>
             </label>
           </div>
           <footer class="form-actions">
@@ -2838,6 +2858,70 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     `;
   }
 
+  function renderProductDrawer() {
+    const product = productCards[0];
+    if (!product) return "";
+    const chips = (items) =>
+      items.map((item) => `<span class="product-chip">${escapeHtml(item)}</span>`).join("");
+
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭产品资料"></button>
+      <aside class="drawer drawer--product" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">产品资料</div>
+            <h2 class="drawer-title" id="drawer-title">${escapeHtml(product.name)}</h2>
+            <div class="drawer-subtitle">${escapeHtml(product.category)}</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+        <div class="drawer-body product-card-body">
+          <section class="product-block">
+            <h3>标准包</h3>
+            <div class="product-chips">${chips(product.standardPackage)}</div>
+            <p>标准能力：${escapeHtml(product.capabilities.join(" / "))}</p>
+          </section>
+          <section class="product-block">
+            <h3>按项目选配</h3>
+            <div class="product-chips">${chips(product.options)}</div>
+            <p>选配不默认包含；以项目实际配置为准。</p>
+          </section>
+          <section class="product-block">
+            <h3>开发资料</h3>
+            <p>${escapeHtml(product.development)}</p>
+          </section>
+          <section class="product-block product-block--action">
+            <h3>借测 / 现场演示</h3>
+            <p>${escapeHtml(product.loanDemo)}</p>
+            <ol class="product-steps">
+              <li>销售登记借测或现场演示需求</li>
+              <li>工程团队确认样机和人员排期</li>
+              <li>现场借测 / 演示后记录结果</li>
+            </ol>
+            <button type="button" class="btn-primary product-action-button" data-action="product-loan-task">
+              ${icon("plus")}<span>登记借测 / 演示</span>
+            </button>
+          </section>
+          <section class="product-block">
+            <h3>定制接口 / 工具</h3>
+            <p>${escapeHtml(product.customization)}</p>
+          </section>
+          <div class="product-source-note">
+            ${icon("file-text")}
+            <div>
+              <strong>${escapeHtml(product.source)}</strong>
+              <span>${escapeHtml(product.sourceMeta)}</span>
+              <p>${escapeHtml(product.note)}</p>
+            </div>
+          </div>
+        </div>
+        <footer class="drawer-foot">${icon("lock")}<span>内部产品口径 · 以研发 / 工程确认为准</span></footer>
+      </aside>
+    `;
+  }
+
   function renderDrawer() {
     document.body.classList.toggle("drawer-open", Boolean(state.drawer));
     if (!state.drawer) {
@@ -2847,6 +2931,8 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     const drawer = state.drawer;
     if (drawer.kind === "brief") {
       els.drawer.innerHTML = renderBriefDrawer(drawer);
+    } else if (drawer.kind === "product") {
+      els.drawer.innerHTML = renderProductDrawer(drawer);
     } else if (drawer.kind === "project-form") {
       els.drawer.innerHTML = renderProjectForm();
     } else if (drawer.kind === "reminder-form") {
@@ -2909,6 +2995,11 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
   function openBrief() {
     if (!state.projectId) return;
     state.drawer = { kind: "brief", projectId: state.projectId };
+    renderDrawer();
+  }
+
+  function openProduct() {
+    state.drawer = { kind: "product" };
     renderDrawer();
   }
 
@@ -3327,6 +3418,30 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
         state.drawer = null;
         renderDrawer();
         renderAll({ resetScroll: true });
+        break;
+      }
+      case "open-product":
+        openProduct();
+        break;
+      case "product-loan-task": {
+        const projectId = state.projectId || projects[0]?.id;
+        if (!projectId) break;
+        state.drawer = {
+          kind: "reminder-form",
+          projectId,
+          preset: {
+            category: "internal",
+            title: "登记汐眼 S2 借测 / 现场演示需求",
+            wait: "工程团队",
+            time: "未给时间",
+            next: "提交借测 / 演示需求，等工程排期",
+            sourceType: "产品说明",
+            sourceName: "汐眼 S2 内部产品说明",
+            sourceQuote:
+              "销售可以登记借测和现场演示的需求；样机和人员由工程团队统一排期，定制接口或工具由研发评估。"
+          }
+        };
+        renderDrawer();
         break;
       }
       case "toggle-home-project": {
