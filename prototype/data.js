@@ -1,6 +1,6 @@
 window.APP_DATA = {
   brand: {
-    name: "下一步",
+    name: "沧汀",
     product: "项目助手",
     user: { name: "林可", initial: "林", role: "销售" }
   },
@@ -116,6 +116,122 @@ window.APP_DATA = {
           stages: [{ title: "准备说明", reminderIds: ["R11"] }]
         }
       ]
+    },
+    {
+      id: "ct-26121",
+      name: "临浔港区 3 号泊位桩基巡检",
+      code: "CT-26121",
+      stage: "方案沟通",
+      stageHint: "待发巡检方案",
+      scope: "3 号泊位 24 根桩基",
+      owner: "临浔港务集团",
+      ownerContact: "周工",
+      agent: "海岚工程咨询",
+      agentContact: "沈经理",
+      visitedAt: "2026-12-23",
+      nextContact: "周工",
+      nextMilestone: "周三 17 点前发方案",
+      sources: ["src-linxun"],
+      summary: "桩基图纸和检测范围待确认；周三前需给周工一版巡检方案。",
+      summaryBasis: "AI 归纳",
+      deliverables: [],
+      chains: [
+        {
+          id: "chain-linxun",
+          title: "桩基方案",
+          stages: [
+            { title: "确认图纸范围", reminderIds: ["R13"] },
+            { title: "发方案", reminderIds: ["R12"] }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ct-26124",
+      name: "青岚水库大坝水下检测",
+      code: "CT-26124",
+      stage: "现场踏勘",
+      stageHint: "待确认检测范围",
+      scope: "坝前 60 米迎水面",
+      owner: "青岚水库管理处",
+      ownerContact: "田主任",
+      agent: "直销",
+      agentContact: "—",
+      visitedAt: "2026-12-24",
+      nextContact: "田主任",
+      nextMilestone: "周四 17 点前发范围",
+      sources: ["src-qinglan"],
+      summary: "现场踏勘后需要确认渗漏检测和坝面范围；周四前给范围说明。",
+      summaryBasis: "AI 归纳",
+      deliverables: [],
+      chains: [
+        {
+          id: "chain-qinglan",
+          title: "检测范围",
+          stages: [
+            { title: "确认检测项", reminderIds: ["R15"] },
+            { title: "发范围", reminderIds: ["R14"] }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ct-26126",
+      name: "白沙湾输水隧洞巡查",
+      code: "CT-26126",
+      stage: "报价",
+      stageHint: "待发巡检报价",
+      scope: "输水隧洞 2.3 公里",
+      owner: "白沙湾供水公司",
+      ownerContact: "刘工",
+      agent: "直销",
+      agentContact: "—",
+      visitedAt: "2026-12-22",
+      nextContact: "刘工",
+      nextMilestone: "周四 17 点前回报价",
+      sources: ["src-baisha"],
+      summary: "隧洞是否允许机器人入内待确认；确认后给巡查报价。",
+      summaryBasis: "AI 归纳",
+      deliverables: [],
+      chains: [
+        {
+          id: "chain-baisha",
+          title: "隧洞报价",
+          stages: [
+            { title: "确认入洞条件", reminderIds: ["R17"] },
+            { title: "发报价", reminderIds: ["R16"] }
+          ]
+        }
+      ]
+    },
+    {
+      id: "ct-26128",
+      name: "南堤水闸水下结构检查",
+      code: "CT-26128",
+      stage: "初次接触",
+      stageHint: "待约现场",
+      scope: "南堤水闸 5 孔",
+      owner: "南堤水利管理所",
+      ownerContact: "顾工",
+      agent: "华东水利咨询",
+      agentContact: "唐经理",
+      visitedAt: "2026-12-19",
+      nextContact: "顾工",
+      nextMilestone: "下周约现场",
+      sources: ["src-nandi"],
+      summary: "水闸结构图和现场条件未确认，先约下周踏勘。",
+      summaryBasis: "AI 归纳",
+      deliverables: [],
+      chains: [
+        {
+          id: "chain-nandi",
+          title: "水闸踏勘",
+          stages: [
+            { title: "确认图纸", reminderIds: ["R19"] },
+            { title: "约现场", reminderIds: ["R18"] }
+          ]
+        }
+      ]
     }
   ],
 
@@ -151,6 +267,38 @@ window.APP_DATA = {
       meta: "2026-12-18、2026-12-22 · 贺旭",
       hint: "转发的索引、价格与配件消息",
       icon: "chat"
+    },
+    {
+      id: "src-linxun",
+      type: "项目卡",
+      name: "临浔港区 3 号泊位桩基巡检",
+      meta: "CT-26121 · 2026-12-23 保存 · 经办 林可",
+      hint: "港区桩基巡检的拜访记录",
+      icon: "file-text"
+    },
+    {
+      id: "src-qinglan",
+      type: "录音转写",
+      name: "青岚水库现场踏勘",
+      meta: "2026-12-24 · 现场录音转写",
+      hint: "坝前踏勘和检测项讨论",
+      icon: "audio"
+    },
+    {
+      id: "src-baisha",
+      type: "微信聊天",
+      name: "刘工 · 白沙湾供水",
+      meta: "2026-12-22 · 刘工",
+      hint: "隧洞入洞条件和报价沟通",
+      icon: "chat"
+    },
+    {
+      id: "src-nandi",
+      type: "销售随记",
+      name: "南堤水闸初次沟通",
+      meta: "2026-12-19 · 手机便签",
+      hint: "初次接触记下的结构图和踏勘需求",
+      icon: "note"
     }
   ],
 
@@ -448,6 +596,137 @@ window.APP_DATA = {
           sourceId: "transcript",
           meta: "转写 · 片段 1 · 01:40 · 袁工",
           quote: "你们看这张照片，黑不溜秋。"
+        }
+      ]
+    },
+    {
+      id: "R12",
+      projectId: "ct-26121",
+      category: "promise",
+      title: "周三 17 点前给周工桩基巡检方案",
+      wait: "周工",
+      time: "周三 17 点前",
+      dueAt: "2026-12-30T17:00:00+08:00",
+      next: "确认图纸范围后发方案",
+      evidence: [
+        {
+          sourceId: "src-linxun",
+          meta: "项目卡 · 2026-12-23",
+          quote: "周三下班前先给一版方案，周工好内部报。"
+        }
+      ]
+    },
+    {
+      id: "R13",
+      projectId: "ct-26121",
+      category: "waiting",
+      title: "确认海岚的桩基图纸是否齐全",
+      wait: "海岚 沈经理",
+      time: "未给时间",
+      next: "拿到图纸，核对桩号和数量",
+      evidence: [
+        {
+          sourceId: "src-linxun",
+          meta: "项目卡 · 2026-12-23",
+          quote: "桩基图纸还在沈经理那边，齐不齐要先确认。"
+        }
+      ]
+    },
+    {
+      id: "R14",
+      projectId: "ct-26124",
+      category: "promise",
+      title: "周四 17 点前给田主任检测范围",
+      wait: "田主任",
+      time: "周四 17 点前",
+      dueAt: "2026-12-31T17:00:00+08:00",
+      next: "确认检测项后发范围说明",
+      evidence: [
+        {
+          sourceId: "src-qinglan",
+          meta: "转写 · 2026-12-24 · 田主任",
+          quote: "范围先给我一版，周四下班前我看看。"
+        }
+      ]
+    },
+    {
+      id: "R15",
+      projectId: "ct-26124",
+      category: "confirm",
+      title: "确认青岚是否包含渗漏检测",
+      wait: "田主任",
+      time: "未给时间",
+      next: "确认检测项清单",
+      evidence: [
+        {
+          sourceId: "src-qinglan",
+          meta: "转写 · 2026-12-24 · 田主任",
+          quote: "渗漏这个是不是另外算，你方案里得写清楚。"
+        }
+      ]
+    },
+    {
+      id: "R16",
+      projectId: "ct-26126",
+      category: "promise",
+      title: "周四 17 点前给刘工隧洞巡查报价",
+      wait: "刘工",
+      time: "周四 17 点前",
+      dueAt: "2026-12-31T17:00:00+08:00",
+      next: "确认入洞条件后报价",
+      evidence: [
+        {
+          sourceId: "src-baisha",
+          meta: "微信 · 12 月 22 日 · 刘工",
+          quote: "你先给我个价，周四前能定就行。"
+        }
+      ]
+    },
+    {
+      id: "R17",
+      projectId: "ct-26126",
+      category: "confirm",
+      title: "确认输水隧洞是否允许机器人入内",
+      wait: "刘工",
+      time: "未给时间",
+      next: "确认后定检查方式",
+      evidence: [
+        {
+          sourceId: "src-baisha",
+          meta: "微信 · 12 月 22 日 · 刘工",
+          quote: "隧洞里能不能下设备，我得先问运行的人。"
+        }
+      ]
+    },
+    {
+      id: "R18",
+      projectId: "ct-26128",
+      category: "promise",
+      title: "约顾工下周现场踏勘",
+      wait: "顾工",
+      time: "下周",
+      next: "确认时间后约现场",
+      evidence: [
+        {
+          sourceId: "src-nandi",
+          meta: "便签 · 12 月 19 日",
+          quote: "南堤水闸先约个下周现场看看。"
+        }
+      ]
+    },
+    {
+      id: "R19",
+      projectId: "ct-26128",
+      category: "confirm",
+      title: "确认南堤水闸结构图是否齐全",
+      wait: "顾工",
+      time: "未给时间",
+      next: "拿到图纸后安排踏勘",
+      evidence: [
+        {
+          sourceId: "src-nandi",
+          meta: "便签 · 12 月 19 日",
+          quote: "结构图有没有齐全，得问顾工。"
         }
       ]
     }

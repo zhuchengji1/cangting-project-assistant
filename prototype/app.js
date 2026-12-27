@@ -140,6 +140,7 @@
 
   const els = {
     sidebar: document.getElementById("sidebar"),
+    desktopTopbar: document.getElementById("desktop-topbar"),
     main: document.getElementById("main"),
     drawer: document.getElementById("drawer-root"),
     mobileTopbar: document.getElementById("mobile-topbar"),
@@ -389,6 +390,51 @@
     return evidenceForSource(sourceId).length;
   }
 
+  function renderDesktopTopbar() {
+    if (!els.desktopTopbar) return;
+    const activeWorkflows = activeWorkflowCount();
+    const isHome = state.view === "home" || state.view === "workflow";
+    const isAssistant = state.view === "assistant" || state.view === "conversation";
+    const isProjects = state.view === "projects" || state.view === "project";
+    const isIngest = state.view === "ingest";
+
+    const navItem = (action, iconName, label, active, count = null, extra = "") => `
+      <button
+        type="button"
+        class="desktop-nav-item ${active ? "is-active" : ""} ${extra}"
+        data-action="${action}"
+        aria-current="${active ? "page" : "false"}"
+      >
+        ${icon(iconName)}
+        <span>${label}</span>
+        ${count === null ? "" : `<span class="desktop-nav-count">${count}</span>`}
+      </button>
+    `;
+
+    els.desktopTopbar.innerHTML = `
+      <div class="desktop-topbar-inner">
+        <button type="button" class="desktop-brand" data-action="go-home" aria-label="沧汀项目助手首页">
+          <span class="brand-mark" aria-hidden="true">沧</span>
+          <span class="brand-copy">
+            <span class="brand-name">${escapeHtml(brand.name)}</span>
+            <span class="brand-sub">${escapeHtml(brand.product)}</span>
+          </span>
+        </button>
+        <nav class="desktop-nav" aria-label="主导航">
+          ${navItem("go-home", "route", "流程", isHome, activeWorkflows)}
+          ${navItem("go-assistant", "sparkles", "助手", isAssistant)}
+          ${navItem("go-projects", "layers", "项目", isProjects, projects.length)}
+          ${navItem("go-ingest", "link", "接入", isIngest)}
+        </nav>
+        <span class="desktop-topbar-spacer"></span>
+        <span class="desktop-user">
+          <span class="avatar">${escapeHtml(brand.user.initial)}</span>
+          <span>${escapeHtml(brand.user.name)}</span>
+        </span>
+      </div>
+    `;
+  }
+
   function renderSidebar() {
     const activeWorkflows = activeWorkflowCount();
     const isHome = state.view === "home" || state.view === "workflow";
@@ -421,7 +467,7 @@
     els.sidebar.innerHTML = `
       <div class="sidebar-top">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">${icon("arrow-up-right")}</span>
+          <span class="brand-mark" aria-hidden="true">沧</span>
           <span class="brand-copy">
             <span class="brand-name">${escapeHtml(brand.name)}</span>
             <span class="brand-sub">${escapeHtml(brand.product)}</span>
@@ -460,9 +506,9 @@
         </button>
       </nav>
 
-      <section class="sidebar-section" aria-label="项目">
+      <section class="sidebar-section" aria-label="你所负责的项目">
         <div class="sidebar-section-head">
-          <span>项目</span>
+          <span>你所负责的项目</span>
           <span class="sidebar-section-count">${projects.length}</span>
         </div>
         <div class="project-list">${projectItems}</div>
@@ -493,7 +539,7 @@
     const isIngest = state.view === "ingest";
 
     els.mobileTopbar.innerHTML = `
-      <span class="brand-mark brand-mark--mobile" aria-hidden="true">${icon("arrow-up-right")}</span>
+      <span class="brand-mark brand-mark--mobile" aria-hidden="true">沧</span>
       <span class="mobile-brand">
         <span class="brand-name">${escapeHtml(brand.name)}</span>
       </span>
@@ -831,7 +877,7 @@
     `;
   }
 
-  function renderSubconversationCard(workflow) {
+  function renderSubconversationItem(workflow, active = false) {
     const stageText = workflowStageText(workflow);
     const ddlText = workflow.complete ? "DDL 已完成" : workflowDueRelative(workflow);
     const dueState = workflow.complete
@@ -845,49 +891,39 @@
     return `
       <button
         type="button"
-        class="subconversation-card"
+        class="assistant-subconversation ${active ? "is-active" : ""}"
         data-action="open-conversation"
         data-workflow-id="${escapeHtml(workflow.id)}"
-        aria-label="进入子对话：${escapeHtml(workflow.title)}"
+        aria-current="${active ? "page" : "false"}"
       >
-        <span class="subconversation-title">${escapeHtml(workflow.title)}</span>
-        <span class="subconversation-stage">${escapeHtml(stageText)}</span>
+        <span class="assistant-sub-title">${escapeHtml(workflow.title)}</span>
+        <span class="assistant-sub-stage">${escapeHtml(stageText)}</span>
         <span class="subconversation-ddl ${dueState}">${escapeHtml(ddlText)}</span>
-        <span class="subconversation-chevron">${icon("chevron-right")}</span>
       </button>
     `;
   }
 
-  function renderAssistantPage() {
+  function renderAssistantSidebar() {
     const workflows = allWorkflows();
-    const sections = projects
+    const groups = projects
       .map((project) => {
         const projectWorkflows = workflows.filter((workflow) => workflow.project.id === project.id);
         if (!projectWorkflows.length) return "";
-        const dueCount = projectWorkflows.filter(
-          (workflow) => !workflow.complete && workflow.dueAt
-        ).length;
-        const overdueCount = projectWorkflows.filter(
-          (workflow) =>
-            !workflow.complete &&
-            workflow.dueAt &&
-            new Date(workflow.dueAt).getTime() < Date.now()
-        ).length;
-        const note = dueCount
-          ? `其中 ${dueCount} 个有 DDL${overdueCount ? `，${overdueCount} 个已逾期` : ""}。`
-          : "";
         return `
-          <section class="project-conversation">
-            <header class="project-conversation-head">
-              <span class="assistant-avatar">${icon("sparkles")}</span>
-              <div>
-                <h2>${escapeHtml(project.name)}</h2>
-                <span>项目对话 · ${projectWorkflows.length} 个子对话</span>
-              </div>
-            </header>
-            <div class="assistant-greeting">这个项目有 ${projectWorkflows.length} 个子对话。${note}你想先推进哪一个？</div>
-            <div class="subconversation-list">
-              ${projectWorkflows.map(renderSubconversationCard).join("")}
+          <section class="assistant-project">
+            <div class="assistant-project-head">
+              <strong>${escapeHtml(project.name)}</strong>
+              <span>${projectWorkflows.length}</span>
+            </div>
+            <div class="assistant-sub-list">
+              ${projectWorkflows
+                .map((workflow) =>
+                  renderSubconversationItem(
+                    workflow,
+                    state.view === "conversation" && state.workflowId === workflow.id
+                  )
+                )
+                .join("")}
             </div>
           </section>
         `;
@@ -895,13 +931,31 @@
       .join("");
 
     return `
-      <div class="content content--assistant">
-        <header class="page-head">
-          <div class="page-head-copy">
-            <h1 class="page-title">AI 助手</h1>
+      <aside class="assistant-sidebar">
+        <header class="assistant-sidebar-head">
+          <span class="assistant-avatar">${icon("sparkles")}</span>
+          <div>
+            <h1>AI 助手</h1>
+            <span>项目对话</span>
           </div>
         </header>
-        ${sections || renderEmptyState()}
+        ${groups || `<p class="assistant-sidebar-empty">暂无子对话</p>`}
+      </aside>
+    `;
+  }
+
+  function renderAssistantPage() {
+    const workflows = allWorkflows();
+    return `
+      <div class="content content--assistant">
+        <div class="assistant-workspace is-home">
+          ${renderAssistantSidebar()}
+          <section class="assistant-main assistant-welcome">
+            <span class="assistant-avatar assistant-avatar--large">${icon("sparkles")}</span>
+            <h2>我是${escapeHtml(brand.name)}的 AI 助手。</h2>
+            <p>左侧是你的 ${projects.length} 个项目对话，共 ${workflows.length} 个子对话。点一个，我会按当前阶段陪你推进。</p>
+          </section>
+        </div>
       </div>
     `;
   }
@@ -988,10 +1042,13 @@
           : "is-empty";
 
     return `
-      <div class="content content--conversation">
-        <button type="button" class="back-link" data-action="go-assistant">
-          ${icon("arrow-left")}<span>助手</span>
-        </button>
+      <div class="content content--assistant">
+        <div class="assistant-workspace is-chat">
+          ${renderAssistantSidebar()}
+          <main class="assistant-main">
+            <button type="button" class="back-link" data-action="go-assistant">
+              ${icon("arrow-left")}<span>助手</span>
+            </button>
 
         <header class="conversation-head">
           <div class="conversation-head-main">
@@ -1043,6 +1100,8 @@
               : `<div class="chat-done">已完成，没有需要推进的任务。</div>`
           }
         </section>
+          </main>
+        </div>
       </div>
     `;
   }
@@ -1133,7 +1192,7 @@
       <div class="content content--projects">
         <header class="page-head">
           <div class="page-head-copy">
-            <h1 class="page-title">项目</h1>
+            <h1 class="page-title">你所负责的项目</h1>
           </div>
         </header>
 
@@ -1724,18 +1783,18 @@
                   : renderProject();
     document.title =
       state.view === "home"
-        ? "流程 · 下一步"
+        ? "流程 · 沧汀"
         : state.view === "workflow"
-          ? `${workflow?.title || "流程"} · 下一步`
+          ? `${workflow?.title || "流程"} · 沧汀`
           : state.view === "assistant"
-            ? "AI 助手 · 下一步"
+            ? "AI 助手 · 沧汀"
             : state.view === "conversation"
-              ? `${workflow?.title || "对话"} · 下一步`
+              ? `${workflow?.title || "对话"} · 沧汀`
               : state.view === "projects"
-                ? "项目 · 下一步"
+                ? "项目 · 沧汀"
                 : state.view === "ingest"
-                  ? "接入 · 下一步"
-                  : `${currentProject()?.name || "项目"} · 下一步`;
+                  ? "接入 · 沧汀"
+                  : `${currentProject()?.name || "项目"} · 沧汀`;
 
     if (focusId) {
       state.focusId = null;
@@ -1751,6 +1810,7 @@
   function renderAll({ preserveScroll = false, resetScroll = false } = {}) {
     const previousScroll = els.main.scrollTop;
     renderSidebar();
+    renderDesktopTopbar();
     renderMain();
     renderMobileChrome();
     if (preserveScroll) {
@@ -2961,6 +3021,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     completedIds = loadCompleted();
     bindEvents();
     renderSidebar();
+    renderDesktopTopbar();
     renderMain();
     renderMobileChrome();
     renderDrawer();
