@@ -1512,13 +1512,14 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
     const text = typeof saved.text === "string" ? saved.text : assist.draft;
     const reviewed = Boolean(saved.reviewed);
     const missing = assist.missing || [];
+    const sourceCount = uniqueSourceIds(reminder).length;
 
     return `
       <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭 AI 帮办"></button>
       <aside class="drawer drawer--assist" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">AI 帮办 · ${reviewed ? "已审核" : "待你审核"}</div>
+            <div class="eyebrow">内部 Agent（模拟） · ${reviewed ? "已审核" : "待你审核"}</div>
             <h2 class="drawer-title" id="drawer-title">${escapeHtml(assist.outputLabel || "下一步草稿")}</h2>
             <div class="drawer-subtitle">${escapeHtml(project?.name || "")} · ${escapeHtml(category?.label || "")}</div>
           </div>
@@ -1531,6 +1532,20 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
           <div class="assist-task">
             <span class="assist-task-label">对应事项</span>
             <p>${escapeHtml(reminder.title)}</p>
+          </div>
+
+          <div class="agent-strip" aria-label="内部 Agent 模拟执行记录">
+            <div class="agent-strip-head">
+              <span class="agent-dot" aria-hidden="true"></span>
+              <strong>内部 Agent</strong>
+              <span>模拟执行</span>
+            </div>
+            <div class="agent-steps">
+              <span class="agent-step is-done">${icon("check")}<span>读取任务</span></span>
+              <span class="agent-step is-done">${icon("check")}<span>核对 ${sourceCount} 条来源</span></span>
+              <span class="agent-step is-done">${icon("check")}<span>生成${assist.sample ? "样例模板与说明" : "沟通草稿"}</span></span>
+              <span class="agent-step ${reviewed ? "is-done" : "is-current"}">${icon(reviewed ? "check" : "clock")}<span>${reviewed ? "销售已审核" : "等待销售审核"}</span></span>
+            </div>
           </div>
 
           ${assist.summary ? `<p class="assist-summary">${icon("sparkles")}<span>${escapeHtml(assist.summary)}</span></p>` : ""}
@@ -1566,7 +1581,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
                      <input type="checkbox" data-assist-review />
                      <span>我已核对收件人、事实、金额／时间和附件／文件</span>
                    </label>
-                   <p>AI 只准备草稿，不会自动发送。</p>`
+                   <p>内部 Agent 只准备草稿，不会自动发送。</p>`
             }
           </section>
         </div>
@@ -1585,7 +1600,7 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
               : `<button type="button" class="btn-primary" data-action="approve-assist">${icon("check")}<span>确认采用</span></button>`
           }
         </footer>
-        <div class="assist-footnote">${icon("lock")}<span>AI 帮办只准备草稿；发送与提交由你审核后完成。</span></div>
+        <div class="assist-footnote">${icon("lock")}<span>内部 Agent 只准备草稿；发送与提交由你审核后完成。</span></div>
       </aside>
     `;
   }
