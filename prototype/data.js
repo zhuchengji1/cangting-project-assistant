@@ -94,6 +94,26 @@ window.APP_DATA = {
             { title: "确认南渡", reminderIds: ["R7"] },
             { title: "问单桥价", reminderIds: ["R4"] }
           ]
+        },
+        {
+          id: "chain-r3",
+          title: "7 号墩表",
+          stages: [{ title: "补列并发 PDF", reminderIds: ["R3"] }]
+        },
+        {
+          id: "chain-r8",
+          title: "对外公司名",
+          stages: [{ title: "确认去掉哪些公司名", reminderIds: ["R8"] }]
+        },
+        {
+          id: "chain-r10",
+          title: "照片跳视频",
+          stages: [{ title: "确认能力并回复", reminderIds: ["R10"] }]
+        },
+        {
+          id: "chain-r11",
+          title: "S2 画质",
+          stages: [{ title: "准备说明", reminderIds: ["R11"] }]
         }
       ]
     }
@@ -220,6 +240,7 @@ window.APP_DATA = {
       title: "发贺旭一页样例（标「样例」）",
       wait: "贺旭、袁工",
       time: "周一 5 点前",
+      dueAt: "2026-12-21T17:00:00+08:00",
       next: "确认「样例」标识，发贺旭转袁工",
       evidence: [
         {

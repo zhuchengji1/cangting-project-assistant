@@ -133,9 +133,9 @@
     workflowId: null,
     filter: "all",
     completedOpen: false,
-    looseOpen: false,
     focusId: null,
-    drawer: null
+    drawer: null,
+    chatThreads: {}
   };
 
   const els = {
@@ -392,6 +392,7 @@
   function renderSidebar() {
     const activeWorkflows = activeWorkflowCount();
     const isHome = state.view === "home" || state.view === "workflow";
+    const isAssistant = state.view === "assistant" || state.view === "conversation";
     const isIngest = state.view === "ingest";
 
     const projectItems = projects
@@ -441,6 +442,15 @@
         </button>
         <button
           type="button"
+          class="nav-item ${isAssistant ? "is-active" : ""}"
+          data-action="go-assistant"
+          aria-current="${isAssistant ? "page" : "false"}"
+        >
+          <span class="nav-icon">${icon("sparkles")}</span>
+          <span class="nav-label">助手</span>
+        </button>
+        <button
+          type="button"
           class="nav-item ${isIngest ? "is-active" : ""}"
           data-action="go-ingest"
           aria-current="${isIngest ? "page" : "false"}"
@@ -478,6 +488,7 @@
     if (!els.mobileTopbar || !els.mobileTabs) return;
     const activeWorkflows = activeWorkflowCount();
     const isHome = state.view === "home" || state.view === "workflow";
+    const isAssistant = state.view === "assistant" || state.view === "conversation";
     const isProjects = state.view === "projects" || state.view === "project";
     const isIngest = state.view === "ingest";
 
@@ -499,6 +510,15 @@
         ${icon("route")}
         <span>流程</span>
         <span class="tab-badge">${activeWorkflows}</span>
+      </button>
+      <button
+        type="button"
+        class="tab-item ${isAssistant ? "is-active" : ""}"
+        data-action="go-assistant"
+        aria-current="${isAssistant ? "page" : "false"}"
+      >
+        ${icon("sparkles")}
+        <span>助手</span>
       </button>
       <button
         type="button"
@@ -747,11 +767,6 @@
 
   function renderHome() {
     const workflows = allWorkflows();
-    const workflowTaskIds = new Set(workflows.flatMap((workflow) => workflow.ids));
-    const loose = sortedForDisplay(
-      pendingAll().filter((reminder) => !workflowTaskIds.has(reminder.id))
-    );
-
     return `
       <div class="content content--home">
         ${
@@ -759,7 +774,6 @@
             ? `<div class="workflow-grid">${workflows.map(renderWorkflowCard).join("")}</div>`
             : ""
         }
-        ${renderLooseSection(loose, workflows.length === 0 || state.looseOpen)}
         ${renderCompletedSection(doneAll(), { context: "home" })}
       </div>
     `;
@@ -815,6 +829,239 @@
         </section>
       </div>
     `;
+  }
+
+  function renderSubconversationCard(workflow) {
+    const stageText = workflowStageText(workflow);
+    const ddlText = workflow.complete ? "DDL 已完成" : workflowDueRelative(workflow);
+    const dueState = workflow.complete
+      ? "is-done"
+      : workflow.dueAt && new Date(workflow.dueAt).getTime() < Date.now()
+        ? "is-overdue"
+        : workflow.dueAt
+          ? "is-due"
+          : "is-empty";
+
+    return `
+      <button
+        type="button"
+        class="subconversation-card"
+        data-action="open-conversation"
+        data-workflow-id="${escapeHtml(workflow.id)}"
+        aria-label="进入子对话：${escapeHtml(workflow.title)}"
+      >
+        <span class="subconversation-title">${escapeHtml(workflow.title)}</span>
+        <span class="subconversation-stage">${escapeHtml(stageText)}</span>
+        <span class="subconversation-ddl ${dueState}">${escapeHtml(ddlText)}</span>
+        <span class="subconversation-chevron">${icon("chevron-right")}</span>
+      </button>
+    `;
+  }
+
+  function renderAssistantPage() {
+    const workflows = allWorkflows();
+    const sections = projects
+      .map((project) => {
+        const projectWorkflows = workflows.filter((workflow) => workflow.project.id === project.id);
+        if (!projectWorkflows.length) return "";
+        const dueCount = projectWorkflows.filter(
+          (workflow) => !workflow.complete && workflow.dueAt
+        ).length;
+        const overdueCount = projectWorkflows.filter(
+          (workflow) =>
+            !workflow.complete &&
+            workflow.dueAt &&
+            new Date(workflow.dueAt).getTime() < Date.now()
+        ).length;
+        const note = dueCount
+          ? `其中 ${dueCount} 个有 DDL${overdueCount ? `，${overdueCount} 个已逾期` : ""}。`
+          : "";
+        return `
+          <section class="project-conversation">
+            <header class="project-conversation-head">
+              <span class="assistant-avatar">${icon("sparkles")}</span>
+              <div>
+                <h2>${escapeHtml(project.name)}</h2>
+                <span>项目对话 · ${projectWorkflows.length} 个子对话</span>
+              </div>
+            </header>
+            <div class="assistant-greeting">这个项目有 ${projectWorkflows.length} 个子对话。${note}你想先推进哪一个？</div>
+            <div class="subconversation-list">
+              ${projectWorkflows.map(renderSubconversationCard).join("")}
+            </div>
+          </section>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="content content--assistant">
+        <header class="page-head">
+          <div class="page-head-copy">
+            <h1 class="page-title">AI 助手</h1>
+          </div>
+        </header>
+        ${sections || renderEmptyState()}
+      </div>
+    `;
+  }
+
+  function conversationIntro(workflow) {
+    const info = workflowStageInfo(workflow);
+    if (info.complete) return `「${workflow.title}」已经完成。`;
+    return `我在。现在在「${info.title}」，${workflowDueRelative(workflow)}。先处理下面的当前任务，也可以直接问我。`;
+  }
+
+  function ensureChatThread(workflow) {
+    if (!state.chatThreads[workflow.id]) {
+      state.chatThreads[workflow.id] = [
+        { role: "assistant", text: conversationIntro(workflow) }
+      ];
+    }
+  }
+
+  function renderChatMessages(workflow) {
+    ensureChatThread(workflow);
+    return state.chatThreads[workflow.id]
+      .map(
+        (message) => `
+          <div class="chat-message is-${message.role}">
+            <span class="chat-avatar chat-avatar--${message.role}">
+              ${message.role === "assistant" ? icon("sparkles") : escapeHtml(brand.user.initial)}
+            </span>
+            <div class="chat-bubble">${escapeHtml(message.text)}</div>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function chatReplyText(workflow, input) {
+    if (workflow.complete) return "这条流程已经完成，没有还需要推进的任务。";
+    const info = workflowStageInfo(workflow);
+    const stage = workflow.stages[info.index];
+    const pending = stage.ids
+      .map((id) => reminderById[id])
+      .filter((reminder) => reminder && !completedIds.has(reminder.id));
+    const due = workflowDueRelative(workflow);
+    const text = input.toLowerCase();
+
+    if (/ddl|截止|多久|多长时间|逾期|时间/.test(text)) return due;
+    if (/下一步|接下来|后面|下一/.test(text)) {
+      const next = workflow.stages[info.index + 1];
+      return next
+        ? `下一步是「${next.title}」。先完成当前阶段，流程会自动推进。`
+        : "这是最后一步，完成后这条流程就结束了。";
+    }
+    if (/帮|草稿|准备|起草|怎么写|怎么回/.test(text)) {
+      const task = pending[0] || (stage.ids.length ? reminderById[stage.ids[0]] : null);
+      if (!task) return "当前阶段没有待办任务。";
+      const draft = assistContentFor(task).draft;
+      return `我先起一版「${task.title}」的草稿：\n${draft}\n你可以点下面任务右侧的「帮办」修改并审核。`;
+    }
+    if (/现在|做什么|哪一步|哪些|什么任务/.test(text)) {
+      return `现在在「${info.title}」，${due}。${
+        pending.length
+          ? `还剩：${pending.map((reminder) => reminder.title).join("；")}。`
+          : "当前任务已处理完。"
+      }`;
+    }
+    return `我在。当前在「${info.title}」，${due}。先处理下面的当前任务，或者点「帮办」让我先起草。`;
+  }
+
+  function renderConversation() {
+    const workflow = allWorkflows().find((item) => item.id === state.workflowId);
+    if (!workflow) return renderAssistantPage();
+    const info = workflowStageInfo(workflow);
+    const stage = info.complete ? null : workflow.stages[info.index];
+    const stageTasks = stage
+      ? stage.ids.map((id) => reminderById[id]).filter(Boolean)
+      : [];
+    const pendingCount = stageTasks.filter((reminder) => !completedIds.has(reminder.id)).length;
+    const ddlText = workflow.complete ? "DDL 已完成" : workflowDueRelative(workflow);
+    const dueState = workflow.complete
+      ? "is-done"
+      : workflow.dueAt && new Date(workflow.dueAt).getTime() < Date.now()
+        ? "is-overdue"
+        : workflow.dueAt
+          ? "is-due"
+          : "is-empty";
+
+    return `
+      <div class="content content--conversation">
+        <button type="button" class="back-link" data-action="go-assistant">
+          ${icon("arrow-left")}<span>助手</span>
+        </button>
+
+        <header class="conversation-head">
+          <div class="conversation-head-main">
+            <h1 class="conversation-title">${escapeHtml(workflow.title)}</h1>
+            <span class="conversation-project">${escapeHtml(workflow.project.name)}</span>
+          </div>
+          <div class="conversation-meta">
+            <span class="conversation-stage">${escapeHtml(workflowStageText(workflow))}</span>
+            <span class="subconversation-ddl ${dueState}">${escapeHtml(ddlText)}</span>
+          </div>
+        </header>
+
+        <section class="chat-panel">
+          <div class="chat-thread" aria-live="polite">${renderChatMessages(workflow)}</div>
+
+          ${
+            !workflow.complete
+              ? `<div class="chat-prompts">
+                  ${["现在做什么", "下一步是什么", "DDL 还有多久", "帮我起草"]
+                    .map(
+                      (text) =>
+                        `<button type="button" class="chat-prompt" data-action="chat-quick" data-text="${escapeHtml(text)}">${escapeHtml(text)}</button>`
+                    )
+                    .join("")}
+                </div>`
+              : ""
+          }
+
+          ${
+            stageTasks.length
+              ? `<section class="chat-task-panel">
+                  <div class="chat-task-head">
+                    <span>当前任务</span>
+                    <span>${pendingCount}/${stageTasks.length}</span>
+                  </div>
+                  <div class="workflow-task-list">
+                    ${stageTasks.map(renderWorkflowTask).join("")}
+                  </div>
+                </section>`
+              : ""
+          }
+
+          ${
+            !workflow.complete
+              ? `<form class="chat-composer" data-form="chat" autocomplete="off">
+                  <input class="text-input chat-input" name="message" placeholder="问助手…" aria-label="给助手发消息" />
+                  <button type="submit" class="btn-primary chat-send">发送</button>
+                </form>`
+              : `<div class="chat-done">已完成，没有需要推进的任务。</div>`
+          }
+        </section>
+      </div>
+    `;
+  }
+
+  function sendChatText(text) {
+    const workflow = allWorkflows().find((item) => item.id === state.workflowId);
+    const clean = String(text || "").trim();
+    if (!workflow || !clean) return;
+    ensureChatThread(workflow);
+    state.chatThreads[workflow.id].push({ role: "user", text: clean });
+    state.chatThreads[workflow.id].push({
+      role: "assistant",
+      text: chatReplyText(workflow, clean)
+    });
+    renderAll({ preserveScroll: true });
+    requestAnimationFrame(() => {
+      const composer = els.main.querySelector(".chat-composer");
+      if (composer) composer.scrollIntoView({ block: "end" });
+    });
   }
 
   function renderBoundaryCard(boundary) {
@@ -947,12 +1194,16 @@
     stages.forEach((stage) => stage.ids.forEach((id) => {
       if (!ids.includes(id)) ids.push(id);
     }));
+    const pendingIds = ids.filter((id) => !completedIds.has(id));
     const due =
       chain.due ||
-      ids
-        .filter((id) => !completedIds.has(id))
+      pendingIds
         .map((id) => reminderById[id]?.time)
         .find((time) => time && time !== "未给时间") ||
+      null;
+    const dueAt =
+      chain.dueAt ||
+      pendingIds.map((id) => reminderById[id]?.dueAt).find(Boolean) ||
       null;
     const doneStages = stages.filter((stage) => stage.done).length;
     return {
@@ -962,6 +1213,7 @@
       stages,
       ids,
       due,
+      dueAt,
       doneStages,
       totalStages: stages.length,
       complete: stages.length > 0 && doneStages === stages.length
@@ -969,9 +1221,35 @@
   }
 
   function allWorkflows() {
-    return projects.flatMap((project) =>
+    const explicit = projects.flatMap((project) =>
       (project.chains || []).map((chain) => buildWorkflow(chain, project))
     );
+    const coveredIds = new Set(explicit.flatMap((workflow) => workflow.ids));
+    const derived = [];
+
+    projects.forEach((project) => {
+      reminders
+        .filter(
+          (reminder) =>
+            reminder.projectId === project.id &&
+            !completedIds.has(reminder.id) &&
+            !coveredIds.has(reminder.id)
+        )
+        .forEach((reminder) => {
+          derived.push(
+            buildWorkflow(
+              {
+                id: `single-${reminder.id}`,
+                title: reminder.title,
+                stages: [{ title: "当前任务", reminderIds: [reminder.id] }]
+              },
+              project
+            )
+          );
+        });
+    });
+
+    return [...explicit, ...derived];
   }
 
   function activeWorkflowCount() {
@@ -981,6 +1259,55 @@
   function renderDueBadge(due) {
     if (!due) return "";
     return `<span class="due-badge">${icon("clock")}<span>DDL ${escapeHtml(due)}</span></span>`;
+  }
+
+  function formatDueRelative(dueAt) {
+    if (!dueAt) return "";
+    const due = new Date(dueAt).getTime();
+    if (Number.isNaN(due)) return "";
+    const diff = due - Date.now();
+    const minutes = Math.max(1, Math.floor(Math.abs(diff) / 60000));
+    let value;
+    if (minutes < 60) {
+      value = `${minutes} 分钟`;
+    } else if (minutes < 1440) {
+      value = `${Math.floor(minutes / 60)} 小时`;
+    } else {
+      const days = Math.floor(minutes / 1440);
+      const hours = Math.floor((minutes % 1440) / 60);
+      value = hours ? `${days} 天 ${hours} 小时` : `${days} 天`;
+    }
+    return diff < 0 ? `已逾期 ${value}` : `还有 ${value}`;
+  }
+
+  function workflowDueRelative(workflow) {
+    if (workflow.dueAt) return `DDL ${formatDueRelative(workflow.dueAt)}`;
+    if (workflow.due) return `DDL ${workflow.due}`;
+    return "DDL 未设";
+  }
+
+  function workflowStageInfo(workflow) {
+    const index = workflow.stages.findIndex((stage) => stage.status === "current");
+    if (index < 0) {
+      return {
+        index: workflow.stages.length,
+        total: workflow.totalStages,
+        title: "已完成",
+        complete: true
+      };
+    }
+    return {
+      index,
+      total: workflow.totalStages,
+      title: workflow.stages[index].title,
+      complete: false
+    };
+  }
+
+  function workflowStageText(workflow) {
+    const info = workflowStageInfo(workflow);
+    if (info.complete) return "已完成";
+    return `第 ${info.index + 1}/${info.total} 步 · ${info.title}`;
   }
 
   function workflowEdgeClass(stage, next) {
@@ -1386,21 +1713,29 @@
         ? renderHome()
         : state.view === "workflow"
           ? renderWorkflow()
-          : state.view === "projects"
-            ? renderProjectsPage()
-            : state.view === "ingest"
-              ? renderIngestPage()
-              : renderProject();
+          : state.view === "assistant"
+            ? renderAssistantPage()
+            : state.view === "conversation"
+              ? renderConversation()
+              : state.view === "projects"
+                ? renderProjectsPage()
+                : state.view === "ingest"
+                  ? renderIngestPage()
+                  : renderProject();
     document.title =
       state.view === "home"
         ? "流程 · 下一步"
         : state.view === "workflow"
           ? `${workflow?.title || "流程"} · 下一步`
-          : state.view === "projects"
-            ? "项目 · 下一步"
-            : state.view === "ingest"
-              ? "接入 · 下一步"
-              : `${currentProject()?.name || "项目"} · 下一步`;
+          : state.view === "assistant"
+            ? "AI 助手 · 下一步"
+            : state.view === "conversation"
+              ? `${workflow?.title || "对话"} · 下一步`
+              : state.view === "projects"
+                ? "项目 · 下一步"
+                : state.view === "ingest"
+                  ? "接入 · 下一步"
+                  : `${currentProject()?.name || "项目"} · 下一步`;
 
     if (focusId) {
       state.focusId = null;
@@ -2386,12 +2721,37 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
 
   function toggleReminder(reminderId) {
     if (!reminderById[reminderId]) return;
-    if (completedIds.has(reminderId)) {
+    const wasDone = completedIds.has(reminderId);
+    const before =
+      state.view === "conversation"
+        ? allWorkflows().find((item) => item.id === state.workflowId)
+        : null;
+    const beforeText = before ? workflowStageText(before) : null;
+
+    if (wasDone) {
       completedIds.delete(reminderId);
     } else {
       completedIds.add(reminderId);
     }
     saveCompleted();
+
+    if (state.view === "conversation") {
+      const after = allWorkflows().find((item) => item.id === state.workflowId);
+      if (after) {
+        const afterText = workflowStageText(after);
+        if (beforeText !== afterText) {
+          ensureChatThread(after);
+          const info = workflowStageInfo(after);
+          const message = after.complete
+            ? `「${after.title}」完成了。`
+            : wasDone
+              ? `已恢复一项任务，现在回到「${info.title}」。`
+              : `这一步完成了，现在进入「${info.title}」。`;
+          state.chatThreads[after.id].push({ role: "assistant", text: message });
+        }
+      }
+    }
+
     renderAll({ preserveScroll: true });
   }
 
@@ -2434,6 +2794,28 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         renderDrawer();
         renderAll({ resetScroll: true });
         break;
+      case "go-assistant":
+        state.view = "assistant";
+        state.workflowId = null;
+        state.focusId = null;
+        state.drawer = null;
+        renderDrawer();
+        renderAll({ resetScroll: true });
+        break;
+      case "open-conversation": {
+        const workflow = allWorkflows().find(
+          (item) => item.id === target.dataset.workflowId
+        );
+        if (!workflow) break;
+        state.view = "conversation";
+        state.workflowId = workflow.id;
+        state.projectId = workflow.project.id;
+        state.focusId = null;
+        state.drawer = null;
+        renderDrawer();
+        renderAll({ resetScroll: true });
+        break;
+      }
       case "open-workflow": {
         const workflow = allWorkflows().find(
           (item) => item.id === target.dataset.workflowId
@@ -2448,9 +2830,8 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         renderAll({ resetScroll: true });
         break;
       }
-      case "toggle-loose":
-        state.looseOpen = !state.looseOpen;
-        renderAll({ preserveScroll: true });
+      case "chat-quick":
+        sendChatText(target.dataset.text || "");
         break;
       case "import-source":
         state.drawer = {
@@ -2547,6 +2928,11 @@ td.time { color: #9a633b; font-weight: 700; white-space: nowrap; }
         addReminderFromForm(form, state.drawer.projectId);
       } else if (form.dataset.form === "import-source") {
         await addImportedSourceFromForm(form);
+      } else if (form.dataset.form === "chat") {
+        const input = form.querySelector('input[name="message"]');
+        const text = input?.value || "";
+        if (input) input.value = "";
+        sendChatText(text);
       }
     });
 
