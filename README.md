@@ -11,7 +11,7 @@
 
 ## 演示视频
 
-https://raw.githubusercontent.com/zhuchengji1/cangting-project-assistant/main/video/%E6%B2%A7%E6%B1%80%E9%A1%B9%E7%9B%AE%E5%8A%A9%E6%89%8B_%E6%BC%94%E7%A4%BA.mp4
+https://github.com/user-attachments/assets/2c6a3246-04c8-46e7-b01f-632ba0b9d1a1
 
 > 如果 GitHub 没有自动播放，也可以[打开完整视频](<video/沧汀项目助手_演示.mp4>)。
 
