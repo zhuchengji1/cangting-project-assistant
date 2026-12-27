@@ -6710,6 +6710,39 @@ button:focus-visible {
   color: #b54708;
 }
 
+@media (max-width: 920px) {
+  .home-project-judgment {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .home-project-judgment .icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .inline-judgment-button {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .inline-judgment-button .icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .assistant-project-judgment {
+    width: 26px;
+    height: 26px;
+  }
+
+  .chat-judgment-bar .quiet-link {
+    font-size: 11px;
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Assistant workspace                                                */
 /* ------------------------------------------------------------------ */
