@@ -313,21 +313,13 @@
   function renderMobileChrome() {
     if (!els.mobileTopbar || !els.mobileTabs) return;
     const totalPending = pendingAll().length;
-    const project = currentProject();
     const isHome = state.view === "home";
     const isProjects = state.view === "projects" || state.view === "project";
-    const contextLabel =
-      state.view === "home"
-        ? "所有客户项目"
-        : state.view === "projects"
-          ? "客户项目"
-          : project?.name || "项目";
 
     els.mobileTopbar.innerHTML = `
       <span class="brand-mark brand-mark--mobile" aria-hidden="true">${icon("arrow-up-right")}</span>
       <span class="mobile-brand">
         <span class="brand-name">${escapeHtml(brand.name)}</span>
-        <span class="mobile-context" title="${escapeHtml(contextLabel)}">${escapeHtml(contextLabel)}</span>
       </span>
       <span class="avatar avatar--mobile">${escapeHtml(brand.user.initial)}</span>
     `;
@@ -358,6 +350,13 @@
 
   function renderFilterBar(pending) {
     const counts = countByCategory(pending);
+    const shortLabels = {
+      all: "全部",
+      promise: "承诺",
+      waiting: "客户等",
+      internal: "内部",
+      confirm: "待定"
+    };
     const filters = [
       { id: "all", label: "全部", count: pending.length },
       ...categories.map((category) => ({
@@ -379,9 +378,11 @@
                 data-action="filter"
                 data-filter="${escapeHtml(filter.id)}"
                 aria-pressed="${state.filter === filter.id}"
+                aria-label="${escapeHtml(filter.label)}，${filter.count} 项"
                 ${filter.id !== "all" ? `data-cat="${filter.id}"` : ""}
               >
-                <span class="filter-label">${escapeHtml(filter.label)}</span>
+                <span class="filter-label filter-label--long">${escapeHtml(filter.label)}</span>
+                <span class="filter-label filter-label--short">${escapeHtml(shortLabels[filter.id] || filter.label)}</span>
                 <span class="filter-count">${filter.count}</span>
               </button>
             `
@@ -429,7 +430,6 @@
                   <h2 class="group-title" id="group-${category.id}">${escapeHtml(category.label)}</h2>
                   <span class="group-count">${groupItems.length}</span>
                 </span>
-                <span class="group-hint">${escapeHtml(category.hint)}</span>
               </span>
             </div>
             <div class="reminder-list">
@@ -477,7 +477,7 @@
           ${titleMarkup}
           <div class="reminder-meta">
             ${
-              context === "home" && project
+              context === "home" && project && projects.length > 1
                 ? `<span class="meta-item meta-project">${icon("layers")}<span>${escapeHtml(project.name)}</span></span>`
                 : ""
             }
@@ -563,7 +563,7 @@
           <div class="reminder-meta">
             <span class="meta-item">${escapeHtml(category.label)}</span>
             ${
-              context === "home" && project
+              context === "home" && project && projects.length > 1
                 ? `<span class="meta-item meta-project">${icon("layers")}<span>${escapeHtml(projectName)}</span></span>`
                 : ""
             }
@@ -596,34 +596,18 @@
       state.filter === "all"
         ? doneAll()
         : doneAll().filter((reminder) => reminder.category === state.filter);
-    const sourceTotal = projects.reduce(
-      (total, project) => total + project.sources.length,
-      0
-    );
 
     return `
       <div class="content">
         <header class="page-head">
           <div class="page-head-copy">
-            <div class="eyebrow">所有客户项目</div>
             <h1 class="page-title">提醒中心</h1>
-            <p class="page-lede">项目卡、录音转写、销售随记和微信聊天里，还有哪些事没有闭环？</p>
-          </div>
-          <div class="head-metric" aria-label="未闭环总计">
-            <span class="metric-label">未闭环事项</span>
-            <strong class="metric-number">${pending.length}</strong>
-            <span class="metric-sub">${projects.length} 个客户项目 · ${sourceTotal} 份来源</span>
           </div>
         </header>
 
         ${renderFilterBar(pending)}
         ${renderGroups(filteredPending, { context: "home" })}
         ${renderCompletedSection(filteredDone, { context: "home" })}
-
-        <footer class="page-foot">
-          <span class="page-foot-icon">${icon("sparkles")}</span>
-          <span>整理自 ${sourceTotal} 份来源 · 每条判断都可以回到原文</span>
-        </footer>
       </div>
     `;
   }
@@ -694,19 +678,11 @@
   }
 
   function renderProjectsPage() {
-    const totalPending = pendingAll().length;
     return `
       <div class="content content--projects">
         <header class="page-head">
           <div class="page-head-copy">
-            <div class="eyebrow">同一个助手</div>
             <h1 class="page-title">客户项目</h1>
-            <p class="page-lede">每个项目都用同一套项目记忆、提醒和下次联系准备单。</p>
-          </div>
-          <div class="head-metric" aria-label="项目与未闭环总计">
-            <span class="metric-label">客户项目</span>
-            <strong class="metric-number">${projects.length}</strong>
-            <span class="metric-sub">${totalPending} 个未闭环事项</span>
           </div>
         </header>
 
@@ -715,14 +691,8 @@
           <button type="button" class="project-add-tile" data-action="new-project">
             <span class="project-add-icon">${icon("plus")}</span>
             <strong>新建项目</strong>
-            <span>用同一套逻辑接入下一个客户项目</span>
           </button>
         </div>
-
-        <footer class="page-foot">
-          <span class="page-foot-icon">${icon("layers")}</span>
-          <span>项目与来源可继续增加；页面不需要为每个场景重做</span>
-        </footer>
       </div>
     `;
   }
@@ -769,16 +739,12 @@
 
         <header class="project-head">
           <div class="project-head-main">
-            <div class="eyebrow">客户项目</div>
             <h1 class="project-title">${escapeHtml(project.name)}</h1>
             <div class="project-tags">
               <span class="project-code">${escapeHtml(project.code)}</span>
               <span class="project-tag">${escapeHtml(project.stage)}</span>
               <span class="project-tag project-tag-muted">${escapeHtml(project.stageHint)}</span>
             </div>
-          </div>
-          <div class="project-head-side">
-            <span class="project-head-stat">${pending.length}<small>个未闭环</small></span>
           </div>
         </header>
 
@@ -814,7 +780,6 @@
           <span class="brief-banner-icon">${icon("brief")}</span>
           <span class="brief-banner-copy">
             <span class="brief-banner-title">下次联系准备单</span>
-            <span class="brief-banner-sub">一页看清：对方在等什么、我已承诺什么、还有什么不能承诺。</span>
           </span>
           <span class="brief-banner-arrow">${icon("arrow-right")}</span>
         </button>
@@ -823,11 +788,9 @@
           <div class="project-main">
             <div class="section-head">
               <div>
-                <span class="section-kicker">需要你处理</span>
                 <h2 class="section-title">未闭环事项</h2>
               </div>
               <div class="section-head-actions">
-                <span class="section-count">${pending.length} 项</span>
                 <button
                   type="button"
                   class="mini-action"
@@ -848,7 +811,6 @@
                 ? `<section class="aside-block">
                     <div class="section-head section-head--compact">
                       <div>
-                        <span class="section-kicker">客户要的结果</span>
                         <h2 class="section-title">交付要求</h2>
                       </div>
                     </div>
@@ -862,7 +824,6 @@
                 ? `<section class="aside-block">
                     <div class="section-head section-head--compact">
                       <div>
-                        <span class="section-kicker">已经确认</span>
                         <h2 class="section-title">关键边界</h2>
                       </div>
                     </div>
@@ -874,10 +835,8 @@
             <section class="aside-block">
               <div class="section-head section-head--compact">
                 <div>
-                  <span class="section-kicker">项目上下文</span>
                   <h2 class="section-title">来源材料</h2>
                 </div>
-                <span class="section-count">${project.sources.length} 份</span>
               </div>
               ${
                 projectSources

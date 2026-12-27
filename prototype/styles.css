@@ -514,7 +514,7 @@ button:focus-visible {
 }
 
 .page-title {
-  margin-top: 8px;
+  margin-top: 0;
   color: var(--ink);
   font-size: 43px;
   font-weight: 700;
@@ -566,9 +566,13 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 32px;
-  padding-bottom: 20px;
+  margin-top: 24px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
+}
+
+.filter-label--short {
+  display: none;
 }
 
 .filter-chip {
@@ -1167,7 +1171,7 @@ button:focus-visible {
 
 .project-title {
   max-width: 790px;
-  margin-top: 7px;
+  margin-top: 0;
   color: var(--ink);
   font-size: 39px;
   font-weight: 700;
@@ -1398,7 +1402,7 @@ button:focus-visible {
 
 .section-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 15px;
@@ -1417,7 +1421,7 @@ button:focus-visible {
 }
 
 .section-title {
-  margin-top: 3px;
+  margin-top: 0;
   color: var(--ink);
   font-size: 20px;
   font-weight: 700;
@@ -2805,7 +2809,7 @@ button:focus-visible {
   .content--project,
   .content--projects {
     max-width: none;
-    padding: 26px 18px 32px;
+    padding: 18px 18px 28px;
   }
 
   .page-head,
@@ -2814,11 +2818,11 @@ button:focus-visible {
   }
 
   .page-title {
-    font-size: 35px;
+    font-size: 30px;
   }
 
   .project-title {
-    font-size: 30px;
+    font-size: 28px;
     line-height: 1.32;
   }
 
@@ -2868,20 +2872,41 @@ button:focus-visible {
   }
 
   .filter-bar {
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 22px;
-    padding-bottom: 4px;
+    flex-wrap: nowrap;
+    gap: 5px;
+    margin-top: 16px;
+    padding-bottom: 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-label--long {
+    display: none;
+  }
+
+  .filter-label--short {
+    display: inline;
   }
 
   .filter-chip {
     flex: none;
-    min-height: 38px;
-    padding: 0 12px;
+    min-height: 34px;
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .filter-count {
+    display: none;
   }
 
   .group {
-    margin-top: 22px;
+    margin-top: 18px;
   }
 
   .group-icon {
@@ -3116,15 +3141,15 @@ button:focus-visible {
 
 @media (max-width: 560px) {
   .page-title {
-    font-size: 32px;
-  }
-
-  .project-title {
     font-size: 28px;
   }
 
+  .project-title {
+    font-size: 26px;
+  }
+
   .project-meta-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .field-row {
