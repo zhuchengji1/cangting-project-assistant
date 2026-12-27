@@ -2,29 +2,44 @@
   "use strict";
 
   const DATA = window.APP_DATA;
-  const { brand, categories, projects, sources, boundaries, reminders, briefPriority } = DATA;
-
-  const categoryById = Object.fromEntries(categories.map((item) => [item.id, item]));
-  const sourceById = Object.fromEntries(sources.map((item) => [item.id, item]));
-  const projectById = Object.fromEntries(projects.map((item) => [item.id, item]));
-  const reminderById = Object.fromEntries(reminders.map((item) => [item.id, item]));
+  const { brand, categories, boundaries, briefPriority } = DATA;
 
   const STORAGE_KEY = "next-step-completed-v1";
+  const CUSTOM_KEY = "next-step-custom-v1";
+
+  const categoryById = Object.fromEntries(categories.map((item) => [item.id, item]));
+  const SOURCE_TYPE_META = {
+    "项目卡": { icon: "file-text", hint: "手动补充的项目信息" },
+    "录音转写": { icon: "audio", hint: "手动补充的现场转写" },
+    "销售随记": { icon: "note", hint: "手动补充的销售随记" },
+    "微信聊天": { icon: "chat", hint: "手动补充的聊天消息" },
+    "手动记录": { icon: "note", hint: "林可手动补充的来源" }
+  };
+
+  let customData = loadCustomData();
+  let projects = [];
+  let sources = [];
+  let reminders = [];
+  let projectById = {};
+  let sourceById = {};
+  let reminderById = {};
+  let completedIds = new Set();
+
   const state = {
     view: "home",
-    projectId: projects[0]?.id || null,
+    projectId: null,
     filter: "all",
     completedOpen: false,
     focusId: null,
     drawer: null
   };
 
-  let completedIds = loadCompleted();
-
   const els = {
     sidebar: document.getElementById("sidebar"),
     main: document.getElementById("main"),
-    drawer: document.getElementById("drawer-root")
+    drawer: document.getElementById("drawer-root"),
+    mobileTopbar: document.getElementById("mobile-topbar"),
+    mobileTabs: document.getElementById("mobile-tabbar")
   };
 
   const ICONS = {
@@ -34,6 +49,7 @@
     "chevron-up": '<path d="m18 15-6-6-6 6"/>',
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
     "check-circle": '<circle cx="12" cy="12" r="9"/><path d="m8.3 12.3 2.4 2.4 4.9-5.1"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     hourglass: '<path d="M6 3h12M6 21h12"/><path d="M7 3v4a5 5 0 0 0 10 0V3M7 21v-4a5 5 0 0 1 10 0v4"/>',
@@ -61,6 +77,52 @@
     return String(value).replace(/[&<>"']/g, (char) => {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
     });
+  }
+
+  function emptyCustomData() {
+    return { projects: [], sources: [], reminders: [], links: [] };
+  }
+
+  function loadCustomData() {
+    try {
+      const value = JSON.parse(localStorage.getItem(CUSTOM_KEY) || "null");
+      if (!value || typeof value !== "object") return emptyCustomData();
+      return {
+        projects: Array.isArray(value.projects) ? value.projects : [],
+        sources: Array.isArray(value.sources) ? value.sources : [],
+        reminders: Array.isArray(value.reminders) ? value.reminders : [],
+        links: Array.isArray(value.links) ? value.links : []
+      };
+    } catch (error) {
+      return emptyCustomData();
+    }
+  }
+
+  function saveCustomData() {
+    try {
+      localStorage.setItem(CUSTOM_KEY, JSON.stringify(customData));
+    } catch (error) {
+      // 演示环境可能禁用本地存储；本次会话内仍可操作。
+    }
+  }
+
+  function rebuildData() {
+    sources = [...DATA.sources, ...customData.sources];
+    reminders = [...DATA.reminders, ...customData.reminders];
+
+    projects = [...DATA.projects, ...customData.projects].map((project) => {
+      const linkedSourceIds = customData.links
+        .filter((link) => link.projectId === project.id)
+        .map((link) => link.sourceId);
+      return {
+        ...project,
+        sources: Array.from(new Set([...(project.sources || []), ...linkedSourceIds]))
+      };
+    });
+
+    sourceById = Object.fromEntries(sources.map((item) => [item.id, item]));
+    projectById = Object.fromEntries(projects.map((item) => [item.id, item]));
+    reminderById = Object.fromEntries(reminders.map((item) => [item.id, item]));
   }
 
   function loadCompleted() {
@@ -230,6 +292,9 @@
           <span class="sidebar-section-count">${projects.length}</span>
         </div>
         <div class="project-list">${projectItems}</div>
+        <button type="button" class="side-add" data-action="new-project">
+          ${icon("plus")}<span>新建项目</span>
+        </button>
       </section>
 
       <div class="sidebar-foot">
@@ -242,6 +307,52 @@
         </div>
         <div class="internal-note">${icon("lock")}<span>仅用于销售内部准备</span></div>
       </div>
+    `;
+  }
+
+  function renderMobileChrome() {
+    if (!els.mobileTopbar || !els.mobileTabs) return;
+    const totalPending = pendingAll().length;
+    const project = currentProject();
+    const isHome = state.view === "home";
+    const isProjects = state.view === "projects" || state.view === "project";
+    const contextLabel =
+      state.view === "home"
+        ? "所有客户项目"
+        : state.view === "projects"
+          ? "客户项目"
+          : project?.name || "项目";
+
+    els.mobileTopbar.innerHTML = `
+      <span class="brand-mark brand-mark--mobile" aria-hidden="true">${icon("arrow-up-right")}</span>
+      <span class="mobile-brand">
+        <span class="brand-name">${escapeHtml(brand.name)}</span>
+        <span class="mobile-context" title="${escapeHtml(contextLabel)}">${escapeHtml(contextLabel)}</span>
+      </span>
+      <span class="avatar avatar--mobile">${escapeHtml(brand.user.initial)}</span>
+    `;
+
+    els.mobileTabs.innerHTML = `
+      <button
+        type="button"
+        class="tab-item ${isHome ? "is-active" : ""}"
+        data-action="go-home"
+        aria-current="${isHome ? "page" : "false"}"
+      >
+        ${icon("sparkles")}
+        <span>提醒</span>
+        <span class="tab-badge">${totalPending}</span>
+      </button>
+      <button
+        type="button"
+        class="tab-item ${isProjects ? "is-active" : ""}"
+        data-action="go-projects"
+        aria-current="${isProjects ? "page" : "false"}"
+      >
+        ${icon("layers")}
+        <span>项目</span>
+        <span class="tab-badge">${projects.length}</span>
+      </button>
     `;
   }
 
@@ -511,7 +622,7 @@
 
         <footer class="page-foot">
           <span class="page-foot-icon">${icon("sparkles")}</span>
-          <span>AI 归纳自 ${sourceTotal} 份来源 · 每条判断都可以回到原文</span>
+          <span>整理自 ${sourceTotal} 份来源 · 每条判断都可以回到原文</span>
         </footer>
       </div>
     `;
@@ -558,13 +669,92 @@
     `;
   }
 
+  function renderProjectTile(project) {
+    const pending = pendingFor(project.id).length;
+    return `
+      <button
+        type="button"
+        class="project-tile"
+        data-action="open-project"
+        data-project-id="${escapeHtml(project.id)}"
+      >
+        <span class="project-tile-top">
+          <span class="project-code">${escapeHtml(project.code)}</span>
+          <span class="project-tile-count">${pending}<small>未闭环</small></span>
+        </span>
+        <span class="project-tile-name">${escapeHtml(project.name)}</span>
+        <span class="project-tile-meta">${escapeHtml(project.owner)} · ${escapeHtml(project.stage)}</span>
+        <span class="project-tile-next">${icon("clock")}<span>${escapeHtml(project.nextMilestone)}</span></span>
+        <span class="project-tile-foot">
+          <span>${project.sources.length} 份来源</span>
+          ${icon("arrow-right")}
+        </span>
+      </button>
+    `;
+  }
+
+  function renderProjectsPage() {
+    const totalPending = pendingAll().length;
+    return `
+      <div class="content content--projects">
+        <header class="page-head">
+          <div class="page-head-copy">
+            <div class="eyebrow">同一个助手</div>
+            <h1 class="page-title">客户项目</h1>
+            <p class="page-lede">每个项目都用同一套项目记忆、提醒和下次联系准备单。</p>
+          </div>
+          <div class="head-metric" aria-label="项目与未闭环总计">
+            <span class="metric-label">客户项目</span>
+            <strong class="metric-number">${projects.length}</strong>
+            <span class="metric-sub">${totalPending} 个未闭环事项</span>
+          </div>
+        </header>
+
+        <div class="project-grid">
+          ${projects.map(renderProjectTile).join("")}
+          <button type="button" class="project-add-tile" data-action="new-project">
+            <span class="project-add-icon">${icon("plus")}</span>
+            <strong>新建项目</strong>
+            <span>用同一套逻辑接入下一个客户项目</span>
+          </button>
+        </div>
+
+        <footer class="page-foot">
+          <span class="page-foot-icon">${icon("layers")}</span>
+          <span>项目与来源可继续增加；页面不需要为每个场景重做</span>
+        </footer>
+      </div>
+    `;
+  }
+
+  function renderDeliverableCard(deliverable) {
+    return `
+      <article class="deliverable-card">
+        <div class="deliverable-top">
+          <span class="deliverable-label">客户交付要求</span>
+          <span class="deliverable-status">${escapeHtml(deliverable.status || "待确认")}</span>
+        </div>
+        <h3 class="deliverable-title">${escapeHtml(deliverable.title)}</h3>
+        ${deliverable.note ? `<p class="deliverable-note">${escapeHtml(deliverable.note)}</p>` : ""}
+        <ul class="deliverable-list">
+          ${(deliverable.requirements || [])
+            .map((item) => `<li>${icon("check")}<span>${escapeHtml(item)}</span></li>`)
+            .join("")}
+        </ul>
+      </article>
+    `;
+  }
+
   function renderProject() {
     const project = currentProject();
     if (!project) return renderHome();
 
     const pending = pendingFor(project.id);
     const done = doneFor(project.id);
-    const boundaryCards = boundaries.map(renderBoundaryCard).join("");
+    const projectBoundaries = boundaries.filter((item) => item.projectId === project.id);
+    const boundaryCards = projectBoundaries.map(renderBoundaryCard).join("");
+    const deliverables = project.deliverables || [];
+    const deliverableCards = deliverables.map(renderDeliverableCard).join("");
     const projectSources = project.sources
       .map((sourceId) => sourceById[sourceId])
       .filter(Boolean)
@@ -593,8 +783,8 @@
         </header>
 
         <div class="project-summary-row">
-          <p class="project-lede">${escapeHtml(project.summary)}</p>
-          <span class="ai-tag">${icon("sparkles")} AI 归纳</span>
+          <p class="project-lede">${escapeHtml(project.summary || "尚未补充项目摘要。")}</p>
+          <span class="ai-tag">${icon(project.summaryBasis === "手动创建" ? "note" : "sparkles")} ${escapeHtml(project.summaryBasis || "来源整理")}</span>
         </div>
 
         <div class="project-meta-grid">
@@ -610,8 +800,8 @@
           </div>
           <div class="meta-block">
             <span class="meta-label">最近互动</span>
-            <strong class="meta-value">${escapeHtml(project.visitedAt)}</strong>
-            <span class="meta-sub">现场拜访</span>
+            <strong class="meta-value">${escapeHtml(project.visitedAt || "—")}</strong>
+            <span class="meta-sub">${project.visitedAt && project.visitedAt !== "—" ? "现场拜访" : "手动创建"}</span>
           </div>
           <div class="meta-block">
             <span class="meta-label">下一节点</span>
@@ -636,22 +826,50 @@
                 <span class="section-kicker">需要你处理</span>
                 <h2 class="section-title">未闭环事项</h2>
               </div>
-              <span class="section-count">${pending.length} 项</span>
+              <div class="section-head-actions">
+                <span class="section-count">${pending.length} 项</span>
+                <button
+                  type="button"
+                  class="mini-action"
+                  data-action="new-reminder"
+                  data-project-id="${escapeHtml(project.id)}"
+                >
+                  ${icon("plus")}<span>添加提醒</span>
+                </button>
+              </div>
             </div>
             ${renderGroups(pending, { context: "project" })}
             ${renderCompletedSection(done, { context: "project" })}
           </div>
 
           <aside class="project-aside">
-            <section class="aside-block">
-              <div class="section-head section-head--compact">
-                <div>
-                  <span class="section-kicker">已经确认</span>
-                  <h2 class="section-title">关键边界</h2>
-                </div>
-              </div>
-              <div class="boundary-list">${boundaryCards}</div>
-            </section>
+            ${
+              deliverables.length
+                ? `<section class="aside-block">
+                    <div class="section-head section-head--compact">
+                      <div>
+                        <span class="section-kicker">客户要的结果</span>
+                        <h2 class="section-title">交付要求</h2>
+                      </div>
+                    </div>
+                    <div class="deliverable-list">${deliverableCards}</div>
+                  </section>`
+                : ""
+            }
+
+            ${
+              projectBoundaries.length
+                ? `<section class="aside-block">
+                    <div class="section-head section-head--compact">
+                      <div>
+                        <span class="section-kicker">已经确认</span>
+                        <h2 class="section-title">关键边界</h2>
+                      </div>
+                    </div>
+                    <div class="boundary-list">${boundaryCards}</div>
+                  </section>`
+                : ""
+            }
 
             <section class="aside-block">
               <div class="section-head section-head--compact">
@@ -661,7 +879,11 @@
                 </div>
                 <span class="section-count">${project.sources.length} 份</span>
               </div>
-              <div class="source-list">${projectSources}</div>
+              ${
+                projectSources
+                  ? `<div class="source-list">${projectSources}</div>`
+                  : `<p class="source-empty">还没有来源材料。添加提醒时，可以一起记录来源。</p>`
+              }
             </section>
           </aside>
         </div>
@@ -671,11 +893,18 @@
 
   function renderMain() {
     const focusId = state.focusId;
-    els.main.innerHTML = state.view === "home" ? renderHome() : renderProject();
+    els.main.innerHTML =
+      state.view === "home"
+        ? renderHome()
+        : state.view === "projects"
+          ? renderProjectsPage()
+          : renderProject();
     document.title =
       state.view === "home"
         ? "提醒中心 · 下一步"
-        : `${currentProject()?.name || "项目"} · 下一步`;
+        : state.view === "projects"
+          ? "客户项目 · 下一步"
+          : `${currentProject()?.name || "项目"} · 下一步`;
 
     if (focusId) {
       state.focusId = null;
@@ -692,6 +921,7 @@
     const previousScroll = els.main.scrollTop;
     renderSidebar();
     renderMain();
+    renderMobileChrome();
     if (preserveScroll) {
       els.main.scrollTop = previousScroll;
     } else if (resetScroll) {
@@ -825,6 +1055,7 @@
       : `<p class="brief-empty">当前没有待处理的下一步。</p>`;
 
     const boundaryHtml = boundaries
+      .filter((boundary) => boundary.projectId === project.id)
       .slice(0, 3)
       .map(
         (boundary) => `
@@ -869,7 +1100,7 @@
       >
         <header class="drawer-head">
           <div class="drawer-head-copy">
-            <div class="eyebrow">内部使用 · AI 归纳</div>
+            <div class="eyebrow">内部使用 · ${escapeHtml(project.summaryBasis || "来源整理")}</div>
             <h2 class="drawer-title" id="drawer-title">下次联系准备单</h2>
             <div class="brief-project-line">
               <span>${escapeHtml(project.name)}</span>
@@ -924,8 +1155,156 @@
 
         <footer class="drawer-foot">
           ${icon("lock")}
-          <span>内部使用，不自动发送；AI 归纳请以原文为准</span>
+          <span>内部使用，不自动发送；请以原文核对</span>
         </footer>
+      </aside>
+    `;
+  }
+
+  function renderProjectForm() {
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭新建项目"></button>
+      <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">接入新项目</div>
+            <h2 class="drawer-title" id="drawer-title">新建客户项目</h2>
+            <div class="drawer-subtitle">先用同一套项目结构接进来；后续再把 AI 自动提取接到这条流程。</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+        <form class="drawer-form" data-form="new-project" autocomplete="off">
+          <div class="drawer-body form-body">
+            <label class="field">
+              <span class="field-label">项目名称 <em>必填</em></span>
+              <input class="text-input" name="name" required placeholder="例如：北洄河跨河桥梁水下巡查" />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">业主 / 客户</span>
+                <input class="text-input" name="owner" placeholder="客户或业主单位" />
+              </label>
+              <label class="field">
+                <span class="field-label">客户联系人</span>
+                <input class="text-input" name="ownerContact" placeholder="姓名或角色" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">代理单位</span>
+                <input class="text-input" name="agent" placeholder="可选" />
+              </label>
+              <label class="field">
+                <span class="field-label">代理联系人</span>
+                <input class="text-input" name="agentContact" placeholder="可选" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">当前阶段</span>
+                <input class="text-input" name="stage" placeholder="例如：需求沟通" />
+              </label>
+              <label class="field">
+                <span class="field-label">下一节点</span>
+                <input class="text-input" name="nextMilestone" placeholder="例如：周五前发资料清单" />
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">下一次联系</span>
+              <input class="text-input" name="nextContact" placeholder="例如：贺旭 → 袁工" />
+            </label>
+            <label class="field">
+              <span class="field-label">项目摘要</span>
+              <textarea class="text-area" name="summary" rows="3" placeholder="用 1～2 句话说明项目背景与当前重点"></textarea>
+            </label>
+            <p class="form-note">${icon("sparkles")} 新项目会进入同一个提醒中心；添加提醒时会一并记录来源。</p>
+          </div>
+          <footer class="form-actions">
+            <button type="button" class="btn-ghost" data-action="close-drawer">取消</button>
+            <button type="submit" class="btn-primary">创建项目</button>
+          </footer>
+        </form>
+      </aside>
+    `;
+  }
+
+  function renderReminderForm(drawer) {
+    const project = projectById[drawer.projectId] || currentProject();
+    const options = categories
+      .map(
+        (category) =>
+          `<option value="${escapeHtml(category.id)}">${escapeHtml(category.label)}</option>`
+      )
+      .join("");
+    const sourceOptions = Object.keys(SOURCE_TYPE_META)
+      .map(
+        (type) =>
+          `<option value="${escapeHtml(type)}" ${type === "手动记录" ? "selected" : ""}>${escapeHtml(type)}</option>`
+      )
+      .join("");
+
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭添加提醒"></button>
+      <aside class="drawer drawer--form" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">手动补充</div>
+            <h2 class="drawer-title" id="drawer-title">添加一条提醒</h2>
+            <div class="drawer-subtitle">${escapeHtml(project?.name || "当前项目")} · 手动记录会进入同一套提醒和来源</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+        <form class="drawer-form" data-form="new-reminder" autocomplete="off">
+          <div class="drawer-body form-body">
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">提醒类型 <em>必填</em></span>
+                <select class="text-input" name="category" required>${options}</select>
+              </label>
+              <label class="field">
+                <span class="field-label">等待对象</span>
+                <input class="text-input" name="wait" placeholder="例如：贺旭" />
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">提醒内容 <em>必填</em></span>
+              <input class="text-input" name="title" required placeholder="要提醒自己处理什么？" />
+            </label>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">时间表达</span>
+                <input class="text-input" name="time" placeholder="例如：周一 5 点前" />
+              </label>
+              <label class="field">
+                <span class="field-label">下一步</span>
+                <input class="text-input" name="next" placeholder="具体动作" />
+              </label>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span class="field-label">来源类型</span>
+                <select class="text-input" name="sourceType">${sourceOptions}</select>
+              </label>
+              <label class="field">
+                <span class="field-label">来源名称</span>
+                <input class="text-input" name="sourceName" placeholder="例如：现场补充" />
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">来源原文 <em>必填</em></span>
+              <textarea class="text-area" name="sourceQuote" rows="4" required placeholder="粘贴原话、聊天内容或你手动记录的来源。"></textarea>
+            </label>
+            <p class="form-note">${icon("lock")} 这条来源会标记为「手动记录」，和 AI 预处理来源区分开。</p>
+          </div>
+          <footer class="form-actions">
+            <button type="button" class="btn-ghost" data-action="close-drawer">取消</button>
+            <button type="submit" class="btn-primary">添加提醒</button>
+          </footer>
+        </form>
       </aside>
     `;
   }
@@ -935,10 +1314,16 @@
       els.drawer.innerHTML = "";
       return;
     }
-    els.drawer.innerHTML =
-      state.drawer.kind === "brief"
-        ? renderBriefDrawer(state.drawer)
-        : renderEvidenceDrawer(state.drawer);
+    const drawer = state.drawer;
+    if (drawer.kind === "brief") {
+      els.drawer.innerHTML = renderBriefDrawer(drawer);
+    } else if (drawer.kind === "project-form") {
+      els.drawer.innerHTML = renderProjectForm();
+    } else if (drawer.kind === "reminder-form") {
+      els.drawer.innerHTML = renderReminderForm(drawer);
+    } else {
+      els.drawer.innerHTML = renderEvidenceDrawer(drawer);
+    }
   }
 
   function openReminderEvidence(reminderId) {
@@ -996,6 +1381,123 @@
     renderDrawer();
   }
 
+  function todayStamp() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  function nextReminderId() {
+    const max = reminders.reduce((value, reminder) => {
+      const match = /^R(\d+)$/.exec(reminder.id);
+      return match ? Math.max(value, Number(match[1])) : value;
+    }, 0);
+    return `R${max + 1}`;
+  }
+
+  function nextProjectCode() {
+    let index = customData.projects.length + 1;
+    let code = `NEW-${String(index).padStart(3, "0")}`;
+    while (projects.some((project) => project.code === code)) {
+      index += 1;
+      code = `NEW-${String(index).padStart(3, "0")}`;
+    }
+    return code;
+  }
+
+  function trimValue(value) {
+    return typeof value === "string" ? value.trim() : "";
+  }
+
+  function addProjectFromForm(form) {
+    const values = Object.fromEntries(new FormData(form).entries());
+    const id = `custom-project-${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 6)}`;
+    const owner = trimValue(values.owner);
+    const agent = trimValue(values.agent);
+    const project = {
+      id,
+      name: trimValue(values.name),
+      code: nextProjectCode(),
+      stage: trimValue(values.stage) || "需求沟通",
+      stageHint: "手动创建",
+      scope: "待补充",
+      owner: owner || "待补充",
+      ownerContact: trimValue(values.ownerContact),
+      agent: agent || "待补充",
+      agentContact: trimValue(values.agentContact),
+      visitedAt: "—",
+      nextContact: trimValue(values.nextContact) || "待补充",
+      nextMilestone: trimValue(values.nextMilestone) || "待补充",
+      sources: [],
+      summary:
+        trimValue(values.summary) ||
+        "手动创建的项目，等待补充资料和提醒。",
+      summaryBasis: "手动创建",
+      deliverables: []
+    };
+
+    customData.projects.push(project);
+    saveCustomData();
+    rebuildData();
+    state.view = "project";
+    state.projectId = id;
+    state.focusId = null;
+    state.filter = "all";
+    state.drawer = null;
+    renderDrawer();
+    renderAll({ resetScroll: true });
+  }
+
+  function addReminderFromForm(form, projectId) {
+    const values = Object.fromEntries(new FormData(form).entries());
+    const sourceType = trimValue(values.sourceType) || "手动记录";
+    const sourceMeta = SOURCE_TYPE_META[sourceType] || SOURCE_TYPE_META["手动记录"];
+    const sourceId = `manual-source-${Date.now().toString(36)}-${Math.random()
+      .toString(36)
+      .slice(2, 6)}`;
+    const sourceName = trimValue(values.sourceName) || "林可手动补充";
+    const meta = `手动添加 · ${todayStamp()}`;
+    const source = {
+      id: sourceId,
+      type: sourceType,
+      name: sourceName,
+      meta,
+      hint: sourceMeta.hint,
+      icon: sourceMeta.icon
+    };
+    const reminder = {
+      id: nextReminderId(),
+      projectId,
+      category: trimValue(values.category) || "confirm",
+      title: trimValue(values.title),
+      wait: trimValue(values.wait) || "待补充",
+      time: trimValue(values.time) || "未给时间",
+      next: trimValue(values.next) || trimValue(values.title),
+      evidence: [
+        {
+          sourceId,
+          meta,
+          quote: trimValue(values.sourceQuote)
+        }
+      ]
+    };
+
+    customData.sources.push(source);
+    customData.reminders.push(reminder);
+    customData.links.push({ projectId, sourceId });
+    saveCustomData();
+    rebuildData();
+    state.view = "project";
+    state.projectId = projectId;
+    state.focusId = reminder.id;
+    state.drawer = null;
+    renderDrawer();
+    renderAll({ resetScroll: true });
+  }
+
   function toggleReminder(reminderId) {
     if (!reminderById[reminderId]) return;
     if (completedIds.has(reminderId)) {
@@ -1027,6 +1529,24 @@
         state.drawer = null;
         renderDrawer();
         renderAll({ resetScroll: true });
+        break;
+      case "go-projects":
+        state.view = "projects";
+        state.focusId = null;
+        state.drawer = null;
+        renderDrawer();
+        renderAll({ resetScroll: true });
+        break;
+      case "new-project":
+        state.drawer = { kind: "project-form" };
+        renderDrawer();
+        break;
+      case "new-reminder":
+        state.drawer = {
+          kind: "reminder-form",
+          projectId: target.dataset.projectId || state.projectId
+        };
+        renderDrawer();
         break;
       case "open-project": {
         const projectId =
@@ -1076,6 +1596,17 @@
       handleAction(target);
     });
 
+    document.addEventListener("submit", (event) => {
+      const form = event.target.closest("form[data-form]");
+      if (!form) return;
+      event.preventDefault();
+      if (form.dataset.form === "new-project") {
+        addProjectFromForm(form);
+      } else if (form.dataset.form === "new-reminder" && state.drawer?.projectId) {
+        addReminderFromForm(form, state.drawer.projectId);
+      }
+    });
+
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && state.drawer) {
         closeDrawer();
@@ -1085,9 +1616,13 @@
 
   function init() {
     if (!DATA || !els.sidebar || !els.main || !els.drawer) return;
+    rebuildData();
+    state.projectId = projects[0]?.id || null;
+    completedIds = loadCompleted();
     bindEvents();
     renderSidebar();
     renderMain();
+    renderMobileChrome();
     renderDrawer();
   }
 

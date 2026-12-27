@@ -2,21 +2,28 @@
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fbf7ee" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="下一步" />
     <meta
       name="description"
       content="下一步 · 项目推进助手：把项目卡、录音转写、销售随记和聊天记录，整理成每个客户项目的下一步。"
     />
     <title>下一步 · 项目推进助手</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
+    <header class="mobile-topbar" id="mobile-topbar"></header>
     <div class="app-shell">
       <aside class="sidebar" id="sidebar" aria-label="项目导航"></aside>
       <main class="main" id="main" tabindex="-1"></main>
     </div>
+    <nav class="mobile-tabbar" id="mobile-tabbar" aria-label="移动端主导航"></nav>
     <div class="drawer-layer" id="drawer-root"></div>
 
     <noscript>
