@@ -481,6 +481,14 @@
         <span class="desktop-topbar-spacer"></span>
         <button
           type="button"
+          class="desktop-judgment-link"
+          data-action="open-judgment"
+          title="项目与关键人判断"
+        >
+          ${icon("brief")}<span>判断</span>
+        </button>
+        <button
+          type="button"
           class="desktop-product-link"
           data-action="open-product"
           title="汐眼 S2 产品资料"
@@ -603,6 +611,14 @@
       <span class="mobile-brand">
         <span class="brand-name">${escapeHtml(brand.name)}</span>
       </span>
+      <button
+        type="button"
+        class="mobile-judgment-button"
+        data-action="open-judgment"
+        aria-label="项目与关键人判断"
+      >
+        ${icon("brief")}
+      </button>
       <button
         type="button"
         class="mobile-product-button"
@@ -2922,6 +2938,112 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
     `;
   }
 
+  function projectJudgment(project) {
+    if (!project) return null;
+    if (project.judgments) return project.judgments;
+    return {
+      headline: project.summary || "先补齐项目材料，再形成判断。",
+      people: [
+        {
+          name: project.ownerContact || "业主",
+          role: "业主 / 对接",
+          read: `当前阶段：${project.stage}；${project.stageHint || "待确认下一步"}。`,
+          focus: project.nextMilestone || "下一步推进",
+          caution: "以现场确认和原文为准。"
+        },
+        {
+          name: project.agentContact || "代理",
+          role: "代理 / 对接",
+          read: `当前范围：${project.scope}。`,
+          focus: project.nextContact || "沟通对象",
+          caution: "对外承诺前先确认口径。"
+        }
+      ],
+      business: `当前阶段：${project.stage}。${project.summary}`,
+      priorities: project.summary,
+      next: project.nextMilestone || "先补齐下一步信息。"
+    };
+  }
+
+  function renderJudgmentDrawer() {
+    const project = currentProject();
+    if (!project) return "";
+    const judgment = projectJudgment(project);
+    const riskChips = boundaries
+      .filter((item) => item.projectId === project.id)
+      .map((item) => `<span class="judgment-risk-chip">${escapeHtml(item.title)}</span>`)
+      .join("");
+
+    return `
+      <button type="button" class="drawer-backdrop" data-action="close-drawer" aria-label="关闭项目判断"></button>
+      <aside class="drawer drawer--judgment" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <header class="drawer-head">
+          <div class="drawer-head-copy">
+            <div class="eyebrow">项目判断</div>
+            <h2 class="drawer-title" id="drawer-title">${escapeHtml(project.name)}</h2>
+            <div class="drawer-subtitle">${escapeHtml(project.stage)} · ${escapeHtml(project.stageHint || "待确认下一步")}</div>
+          </div>
+          <button type="button" class="icon-button" data-action="close-drawer" aria-label="关闭">
+            ${icon("close")}
+          </button>
+        </header>
+        <div class="drawer-body judgment-body">
+          <div class="judgment-headline">${escapeHtml(judgment.headline)}</div>
+
+          <section class="judgment-block">
+            <h3>关键人判断</h3>
+            <div class="judgment-people">
+              ${judgment.people
+                .map(
+                  (person) => `
+                    <article class="judgment-person">
+                      <div class="judgment-person-top">
+                        <strong>${escapeHtml(person.name)}</strong>
+                        <span>${escapeHtml(person.role)}</span>
+                      </div>
+                      <p>${escapeHtml(person.read)}</p>
+                      <div class="judgment-person-meta">
+                        <span>关注：${escapeHtml(person.focus)}</span>
+                        <span>${escapeHtml(person.caution)}</span>
+                      </div>
+                    </article>
+                  `
+                )
+                .join("")}
+            </div>
+          </section>
+
+          <section class="judgment-block">
+            <h3>商业判断</h3>
+            <p>${escapeHtml(judgment.business)}</p>
+          </section>
+
+          <section class="judgment-block">
+            <h3>需求与优先级</h3>
+            <p>${escapeHtml(judgment.priorities)}</p>
+          </section>
+
+          ${
+            riskChips
+              ? `<section class="judgment-block"><h3>风险与边界</h3><div class="judgment-risk-chips">${riskChips}</div></section>`
+              : ""
+          }
+
+          <section class="judgment-block judgment-block--next">
+            <h3>下一步</h3>
+            <p>${escapeHtml(judgment.next)}</p>
+          </section>
+
+          <div class="judgment-source">
+            ${icon("alert")}
+            <span>判断基于当前项目材料与 AI 归纳，不等同于客户确认；关键结论请回到原文或向客户核实。</span>
+          </div>
+        </div>
+        <footer class="drawer-foot">${icon("brief")}<span>项目与关键人判断</span></footer>
+      </aside>
+    `;
+  }
+
   function renderDrawer() {
     document.body.classList.toggle("drawer-open", Boolean(state.drawer));
     if (!state.drawer) {
@@ -2933,6 +3055,8 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
       els.drawer.innerHTML = renderBriefDrawer(drawer);
     } else if (drawer.kind === "product") {
       els.drawer.innerHTML = renderProductDrawer(drawer);
+    } else if (drawer.kind === "judgment") {
+      els.drawer.innerHTML = renderJudgmentDrawer(drawer);
     } else if (drawer.kind === "project-form") {
       els.drawer.innerHTML = renderProjectForm();
     } else if (drawer.kind === "reminder-form") {
@@ -3000,6 +3124,11 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
 
   function openProduct() {
     state.drawer = { kind: "product" };
+    renderDrawer();
+  }
+
+  function openJudgment() {
+    state.drawer = { kind: "judgment" };
     renderDrawer();
   }
 
@@ -3422,6 +3551,9 @@ td.time { color: #3370ff; font-weight: 700; white-space: nowrap; }
       }
       case "open-product":
         openProduct();
+        break;
+      case "open-judgment":
+        openJudgment();
         break;
       case "product-loan-task": {
         const projectId = state.projectId || projects[0]?.id;

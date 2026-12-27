@@ -6189,7 +6189,8 @@ button:focus-visible {
     font-size: 11px;
   }
 
-  .desktop-product-link {
+  .desktop-product-link,
+  .desktop-judgment-link {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -6204,19 +6205,22 @@ button:focus-visible {
     transition: 150ms ease;
   }
 
-  .desktop-product-link:hover {
+  .desktop-product-link:hover,
+  .desktop-judgment-link:hover {
     border-color: #bcd2ff;
     background: #f7faff;
     color: #3370ff;
   }
 
-  .desktop-product-link .icon {
+  .desktop-product-link .icon,
+  .desktop-judgment-link .icon {
     width: 14px;
     height: 14px;
   }
 }
 
-.mobile-product-button {
+.mobile-product-button,
+.mobile-judgment-button {
   display: grid;
   width: 30px;
   height: 30px;
@@ -6229,12 +6233,14 @@ button:focus-visible {
   cursor: pointer;
 }
 
-.mobile-product-button:hover {
+.mobile-product-button:hover,
+.mobile-judgment-button:hover {
   background: #f2f3f5;
   color: #3370ff;
 }
 
-.mobile-product-button .icon {
+.mobile-product-button .icon,
+.mobile-judgment-button .icon {
   width: 17px;
   height: 17px;
 }
@@ -6358,6 +6364,147 @@ button:focus-visible {
   color: #8f959e;
   font-size: 10px;
   line-height: 1.55;
+}
+
+/* ------------------------------------------------------------------ */
+/* Project judgment                                                   */
+/* ------------------------------------------------------------------ */
+
+.drawer--judgment {
+  width: min(600px, 96vw);
+}
+
+.judgment-body {
+  padding: 0 24px 22px;
+}
+
+.judgment-headline {
+  margin: 18px 0 2px;
+  padding: 13px 14px;
+  border-left: 3px solid #3370ff;
+  border-radius: 0 8px 8px 0;
+  background: #f2f6ff;
+  color: #1f2329;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.judgment-block {
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f1f2;
+}
+
+.judgment-block:last-of-type {
+  border-bottom: 0;
+}
+
+.judgment-block h3 {
+  margin: 0 0 9px;
+  color: #1f2329;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.judgment-block p {
+  margin: 0;
+  color: #646a73;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.judgment-people {
+  display: grid;
+  gap: 7px;
+}
+
+.judgment-person {
+  padding: 10px 11px;
+  border: 1px solid #ebedf0;
+  border-radius: 8px;
+  background: #fafbfc;
+}
+
+.judgment-person-top {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.judgment-person-top strong {
+  color: #1f2329;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.judgment-person-top span {
+  color: #8f959e;
+  font-size: 10px;
+}
+
+.judgment-person > p {
+  margin: 5px 0 0;
+  color: #4e5969;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.judgment-person-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-top: 6px;
+  color: #8f959e;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.judgment-person-meta span:last-child {
+  color: #b54708;
+}
+
+.judgment-risk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.judgment-risk-chip {
+  display: inline-flex;
+  padding: 4px 8px;
+  border: 1px solid #f7d4c4;
+  border-radius: 6px;
+  background: #fff7f3;
+  color: #b54708;
+  font-size: 10px;
+}
+
+.judgment-block--next {
+  border-bottom: 0;
+}
+
+.judgment-block--next p {
+  color: #1f2329;
+  font-weight: 500;
+}
+
+.judgment-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #e5e6eb;
+  color: #8f959e;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.judgment-source .icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 1px;
 }
 
 /* ------------------------------------------------------------------ */
